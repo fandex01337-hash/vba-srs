@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>СРС по VBA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* VOICE formal study handbook: calm, exact, official, with playful working demos
+   IDEA a printed course handbook bound into an Excel workbook: green ribbon band, topics as sheet tabs, code set like the VBA editor
+   PICTURE per topic: a live demo drawn large (grid, debugger, flowchart, tabs); home: an editor typing a macro that fills a sheet
+   COLOUR white ground, Excel green #107c41 dominant, deep green band, signal red-orange #d83b01 for what matters
+   TYPE Golos Text 700 for titles, Golos Text for text, JetBrains Mono for code
+   LAYOUT laptop: green band on top, tab list on the left, topic page on the right; phone: band, scrolling tab strip, one column */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1611);
+--ink:light-dark(#13241a,#e4eee8);
+--mut:light-dark(#4f6357,#9db2a5);
+--pan:light-dark(#f2f7f3,#132119);
+--pan2:light-dark(#e6efe9,#1a2c22);
+--line:light-dark(#d3e0d7,#26392e);
+--g:light-dark(#107c41,#3fbf78);
+--gd:light-dark(#0b5a2f,#2a9a5c);
+--band:light-dark(#0e5a31,#0a2618);
+--acc:light-dark(#d83b01,#ff7a45);
+--acc-bg:light-dark(#fdebe3,#3a1c10);
+--ok:light-dark(#107c41,#3fbf78);
+--ok-bg:light-dark(#e3f4ea,#12301f);
+--bad:light-dark(#c42b1c,#ff6b5e);
+--bad-bg:light-dark(#fbe7e5,#3a1614);
+--cell:light-dark(#ffffff,#101c15);
+--hl:light-dark(#fff4c2,#4a3d0d);
+--sel:light-dark(rgba(16,124,65,.16),rgba(63,191,120,.22));
+--kw:light-dark(#00007f,#7aa7ff);
+--cm:light-dark(#008000,#6fcf73);
+--st:light-dark(#a31515,#f0a58a);
+--nm:light-dark(#5a2ca0,#c3a3ff);
+--code:light-dark(#ffffff,#0f1a14);
+--r:10px}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+p{margin:0 0 .8em}
+a{color:var(--g)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+code,pre,.mono{font-family:"JetBrains Mono",Consolas,"Courier New",monospace}
+code{overflow-wrap:anywhere;font-size:.92em;background:var(--pan2);padding:1px 5px;border-radius:5px}
+
+/* top band */
+.top{background:var(--band);color:#fff;padding:18px max(4vw,16px) 0;position:relative;overflow:hidden}
+.top-in{max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end;justify-content:space-between;padding-bottom:18px}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:48px;height:48px;flex:none;border-radius:9px;background:#fff;display:grid;place-items:center;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.brand h1{font-size:clamp(22px,2.6vw,32px);font-weight:700}
+.brand p{margin:2px 0 0;color:#cfe8da;font-size:14px}
+.meter{display:flex;gap:12px;align-items:center;font-size:14px;color:#d9efe2}
+.meter b{font-size:22px;color:#fff;font-variant-numeric:tabular-nums}
+.bar{width:150px;height:8px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#7ee2a8;border-radius:9px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.ribbon{max-width:1320px;margin:0 auto;display:flex;gap:2px;font-size:13px}
+.ribbon span{padding:6px 14px;border-radius:7px 7px 0 0;color:#cfe8da}
+.ribbon span.on{background:var(--bg);color:var(--ink);font-weight:600}
+
+/* layout */
+.wrap{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:290px minmax(0,1fr);gap:28px;padding:22px max(4vw,16px) 40px}
+.side{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto;padding-right:4px}
+.side h2{font-size:13px;color:var(--mut);font-weight:600;margin:4px 0 8px 10px}
+.tabs{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;list-style:none}
+.tab{display:grid;grid-template-columns:44px minmax(0,1fr) 18px;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:8px 8px;border-radius:8px;min-height:44px;font-size:14px;line-height:1.3;position:relative;transition:background .2s}
+.tab:hover{background:var(--pan)}
+.tab .n{font:600 12px/1 "JetBrains Mono",monospace;color:var(--mut);background:var(--pan2);border-radius:6px;padding:5px 0;text-align:center;white-space:nowrap}
+.tab .dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--line)}
+.tab.done .dot{background:var(--g);border-color:var(--g)}
+.tab[aria-selected=true]{background:var(--ok-bg);font-weight:600}
+.tab[aria-selected=true] .n{background:var(--g);color:#fff}
+.tab[aria-selected=true]::before{content:"";position:absolute;left:-6px;top:8px;bottom:8px;width:4px;border-radius:4px;background:var(--g)}
+.search{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);margin-bottom:10px;min-height:44px}
+
+/* panels */
+.view{min-height:60vh}
+.page{animation:pageIn .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes pageIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start;margin-bottom:18px}
+.head h2{font-size:clamp(28px,3.4vw,44px);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{font-size:13px;padding:4px 10px;border-radius:20px;background:var(--pan2);color:var(--ink);white-space:nowrap}
+.chip.g{background:var(--g);color:#fff}
+.chip.a{background:var(--acc-bg);color:var(--acc);font-weight:600}
+.lead{font-size:18px;color:var(--mut);max-width:62ch}
+.big-n{font:700 clamp(44px,6vw,76px)/1 "Golos Text",sans-serif;color:var(--g);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.sec{margin:30px 0 0}
+.sec>h3{font-size:22px;margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.card h4{margin:0 0 6px;font-size:16px}
+.card p:last-child,.card ul:last-child{margin-bottom:0}
+.card ul{padding-left:20px;margin:0 0 .6em}
+.reveal{animation:pageIn .5s both}
+
+/* demo frame */
+.demo{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg);margin-top:4px}
+.demo-h{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;background:var(--pan);border-bottom:1px solid var(--line);padding:10px 14px}
+.demo-h b{font-size:15px}
+.demo-h small{color:var(--mut);font-size:13px}
+.demo-b{padding:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:9px 14px;min-height:44px;font-size:15px;font-weight:600;transition:transform .12s,background .2s,border-color .2s}
+.btn:hover{border-color:var(--g)}
+.btn:active{transform:scale(.96)}
+.btn.p{background:var(--g);border-color:var(--g);color:#fff}
+.btn.p:hover{background:var(--gd)}
+.btn[aria-pressed=true]{background:var(--ok-bg);border-color:var(--g);color:var(--g)}
+.btn:disabled{opacity:.45;cursor:default}
+input[type=text],input[type=number],select,textarea{font:16px "Golos Text",sans-serif;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);min-height:44px}
+textarea{width:100%;min-height:80px;resize:vertical}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+input[type=range]{width:100%;accent-color:var(--g);height:30px}
+.out{font-family:"JetBrains Mono",monospace;font-size:14px;background:var(--pan);border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-height:44px;white-space:pre-wrap;overflow-wrap:anywhere}
+.note{font-size:13px;color:var(--mut);margin-top:8px}
+
+/* code like the VBA editor */
+.code{position:relative;border:1px solid var(--line);border-radius:var(--r);background:var(--code);overflow:hidden}
+.code-h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px 6px 14px;background:var(--pan2);font-size:13px;color:var(--mut)}
+.code-h .btn{min-height:34px;padding:4px 12px;font-size:13px}
+.code pre{margin:0;padding:12px 14px;font-size:14px;line-height:1.6;overflow-x:auto;tab-size:4}
+.k{color:var(--kw)}.c{color:var(--cm);font-style:italic}.s{color:var(--st)}.m{color:var(--nm)}
+.ln{display:block;padding:0 6px;margin:0 -6px;border-radius:4px;transition:background .25s}
+.ln.cur{background:var(--hl)}
+.ln.bp{box-shadow:inset 4px 0 0 var(--bad)}
+
+/* sheet grid */
+.sheet{border-collapse:collapse;font:14px "JetBrains Mono",monospace;user-select:none}
+.sheet th{background:var(--pan2);color:var(--mut);font-weight:600;font-size:12px;padding:4px 6px;border:1px solid var(--line);min-width:30px}
+.sheet td{border:1px solid var(--line);background:var(--cell);min-width:58px;height:30px;padding:2px 6px;text-align:right;position:relative;transition:background .25s}
+.sheet td.on{background:var(--sel);outline:2px solid var(--g);outline-offset:-2px}
+.sheet td.act{outline:3px solid var(--g);outline-offset:-3px}
+.sheet td.hit{background:var(--hl)}
+.sheet td.pop{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.6);background:var(--acc-bg)}60%{transform:scale(1.08)}100%{transform:none}}
+.scroll{overflow-x:auto}
+
+/* quiz */
+.q{margin-bottom:14px}
+.q p{font-weight:600;margin-bottom:8px}
+.opts{display:grid;gap:6px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:10px 14px;min-height:44px;font-size:15px;transition:background .2s,border-color .2s}
+.opt:hover{border-color:var(--g)}
+.opt.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok);font-weight:600;animation:pop .45s}
+.opt.no{background:var(--bad-bg);border-color:var(--bad);color:var(--bad);animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.why{font-size:14px;color:var(--mut);margin-top:6px}
+
+/* footer of a topic */
+.pager{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:34px;padding-top:18px;border-top:1px solid var(--line)}
+.done-btn[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
+.foot{background:var(--band);color:#cfe8da;padding:24px max(4vw,16px);font-size:14px}
+.foot-in{max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 30px;justify-content:space-between}
+
+/* confetti */
+.cf{position:fixed;top:-12px;width:9px;height:14px;z-index:50;pointer-events:none;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),105vh) rotate(var(--r))}}
+
+@media(max-width:1100px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){
+.wrap{grid-template-columns:minmax(0,1fr);gap:12px;padding-top:0}
+.side{position:sticky;top:0;z-index:20;max-height:none;overflow:visible;background:var(--bg);margin:0 calc(-1*max(4vw,16px));padding:8px max(4vw,16px);border-bottom:1px solid var(--line)}
+.side h2,.search{display:none}
+.tabs{flex-direction:row;overflow-x:auto;scroll-snap-type:x proximity;gap:6px;padding-bottom:4px}
+.tabs li{flex:none}
+.tab{display:flex;width:auto;gap:8px;scroll-snap-align:start;border:1px solid var(--line);padding:6px 12px 6px 6px}
+.tab .n{flex:none;min-width:36px;padding:5px 6px}
+.tab .dot,.tab::before{display:none}
+.tab .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.tab.done .n{box-shadow:inset 0 -3px 0 var(--g)}
+}
+@media(max-width:700px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}.head{grid-template-columns:minmax(0,1fr)}.head .big-n{display:none}.ribbon{display:none}.top-in{padding-bottom:14px}.brand h1{font-size:21px}.brand p{font-size:13px}}
+@media(max-width:600px){.sheet td{min-width:44px;font-size:12px}.code pre{font-size:13px}.lead{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 30 30"><rect x="1" y="1" width="28" height="28" rx="4" fill="#fff" stroke="#107c41" stroke-width="2"/><path d="M1 10H29M1 19H29M10 1V29M19 1V29" stroke="#b9dcc7" stroke-width="1.5"/><rect x="10" y="10" width="9" height="9" fill="#107c41"/><path d="M21.5 21.5l3 2.5-3 2.5" fill="none" stroke="#d83b01" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div>
+        <h1>Самостоятельная работа студента</h1>
+        <p>ПМ 01 · Проектирование программного обеспечения · VBA в Excel · группа 2 ПВТ 25-2</p>
+      </div>
+    </div>
+    <div class="meter" aria-live="polite">
+      <span>Изучено <b id="mN">0</b> из <span id="mT">20</span></span>
+      <div class="bar" aria-hidden="true"><i id="mB"></i></div>
+    </div>
+  </div>
+  <div class="ribbon" aria-hidden="true"><span>Файл</span><span>Главная</span><span>Вставка</span><span>Формулы</span><span>Данные</span><span class="on">Разработчик</span></div>
+</header>
+
+<div class="wrap">
+  <nav class="side" aria-label="Темы СРС">
+    <h2>Вкладки тем</h2>
+    <input class="search" id="find" type="search" placeholder="Поиск темы…" aria-label="Поиск темы">
+    <ul class="tabs" id="tabs" role="tablist"></ul>
+  </nav>
+  <main class="view" id="view" role="tabpanel">
+    <p style="padding:40px 0;color:var(--mut)">Загрузка тем…</p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="foot-in">
+    <span>СРС · ПМ 01 «Проектирование программного обеспечения» · 2026–2027 учебный год</span>
+    <span>48 часов · 2 кредита · 20 тем по VBA</span>
+  </div>
+</footer>
+
+<script>
+window.U = (() => {
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const KW = new Set(('Sub Function End If Then Else ElseIf For To Next Each In Do Loop While Until Wend Dim As Set Let Static Private Public Const Option Explicit Exit Call With Select Case Is Not And Or Xor Mod New Nothing True False Integer Long LongLong Double Single String Boolean Date Variant Object Currency Byte ByVal ByRef Optional ReDim Preserve On Error GoTo Resume Step Like Property Get Me Empty Null Stop').split(' '));
+  const WORD = /[\p{L}_][\p{L}\p{N}_]*/uy, NUM = /\d+(\.\d+)?/y;
+  function line(src) {
+    let i = 0, out = '';
+    while (i < src.length) {
+      const ch = src[i];
+      if (ch === '"') {
+        let j = i + 1;
+        while (j < src.length) { if (src[j] === '"') { if (src[j + 1] === '"') j += 2; else break; } else j++; }
+        out += '<span class="s">' + esc(src.slice(i, j + 1)) + '</span>'; i = j + 1; continue;
+      }
+      if (ch === "'") { out += '<span class="c">' + esc(src.slice(i)) + '</span>'; break; }
+      WORD.lastIndex = i; let m = WORD.exec(src);
+      if (m) { const w = m[0]; out += KW.has(w) && src[i - 1] !== '.' ? '<span class="k">' + w + '</span>' : esc(w); i += w.length; continue; }
+      NUM.lastIndex = i; m = NUM.exec(src);
+      if (m) { out += '<span class="m">' + m[0] + '</span>'; i += m[0].length; continue; }
+      out += esc(ch); i++;
+    }
+    return out;
+  }
+  // highlight VBA; each line wrapped so demos can mark the current line
+  const hl = src => src.split('\n').map((l, i) => '<span class="ln" data-i="' + i + '">' + (line(l) || ' ') + '</span>').join('');
+  const codeBox = (name, src, id) => '<div class="code"><div class="code-h"><span>' + esc(name) + ' (Код)</span><button class="btn cp" type="button">Копировать</button></div><pre' + (id ? ' id="' + id + '"' : '') + '>' + hl(src) + '</pre></div>';
+  const col = n => { let s = ''; n++; while (n > 0) { const r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); } return s; };
+  const sleep = ms => new Promise(r => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms));
+  function confetti(n = 46) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const cs = ['#107c41', '#3fbf78', '#d83b01', '#ffd23f', '#2b7cd3'];
+    for (let i = 0; i < n; i++) {
+      const d = document.createElement('i'); d.className = 'cf';
+      d.style.left = Math.random() * 100 + 'vw'; d.style.background = cs[i % cs.length];
+      d.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px'); d.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg');
+      d.style.animationDuration = (1.4 + Math.random() * 1.4) + 's'; d.style.animationDelay = Math.random() * .3 + 's';
+      document.body.appendChild(d); setTimeout(() => d.remove(), 3400);
+    }
+  }
+  // build a sheet table; cell(r,c) returns text
+  function sheet(rows, cols, cell, id) {
+    let h = '<div class="scroll"><table class="sheet"' + (id ? ' id="' + id + '"' : '') + '><tr><th></th>';
+    for (let c = 0; c < cols; c++) h += '<th>' + col(c) + '</th>';
+    h += '</tr>';
+    for (let r = 0; r < rows; r++) {
+      h += '<tr><th>' + (r + 1) + '</th>';
+      for (let c = 0; c < cols; c++) h += '<td data-r="' + r + '" data-c="' + c + '">' + esc(cell ? cell(r, c) : '') + '</td>';
+      h += '</tr>';
+    }
+    return h + '</table></div>';
+  }
+  const demoFrame = (title, sub, body) => '<div class="demo"><div class="demo-h"><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div><div class="demo-b">' + body + '</div></div>';
+  return { esc, hl, codeBox, col, sleep, confetti, sheet, demoFrame };
+})();
+window.DEMOS = window.DEMOS || {};
+
+</script>
+<script>
+window.TOPICS = window.TOPICS || [];
+TOPICS.push(
+{id:'t1',nums:[1,11],title:'Структура проекта VBA',forms:['Слайд','Работа в программе VBA'],
+lead:'Проект VBA — это всё, что хранится внутри книги Excel вместе с данными: объекты листов и книги, модули, формы и классы. Открывается в редакторе Visual Basic по Alt+F11.',
+cards:[
+{h:'Окна редактора VBE',b:'<ul><li><b>Project Explorer</b> (Ctrl+R) — дерево проекта.</li><li><b>Properties</b> (F4) — свойства выбранного объекта.</li><li><b>Code</b> — окно кода модуля.</li><li><b>Immediate</b> (Ctrl+G) — быстрые команды и вывод <code>Debug.Print</code>.</li></ul>'},
+{h:'Из чего состоит проект',b:'<ul><li><b>Microsoft Excel Objects</b> — ЭтаКнига и листы, здесь живут события.</li><li><b>Modules</b> — стандартные модули с процедурами.</li><li><b>Forms</b> — пользовательские формы UserForm.</li><li><b>Class Modules</b> — собственные классы.</li></ul>'},
+{h:'Процедуры',b:'<p><code>Sub</code> выполняет действия и запускается как макрос. <code>Function</code> возвращает значение и может использоваться в формуле листа.</p><p>Строка <code>Option Explicit</code> в начале модуля требует объявлять все переменные.</p>'},
+{h:'Сохранение',b:'<p>Книгу с макросами сохраняют в формате <b>.xlsm</b> (книга с поддержкой макросов). В обычном .xlsx код будет удалён.</p>'}],
+code:{name:'Module1',src:`Option Explicit
+
+' Стандартный модуль: процедура-макрос
+Sub Приветствие()
+    MsgBox "Привет, " & Application.UserName
+End Sub
+
+' Функцию можно вызвать из ячейки: =УДВОИТЬ(A1)
+Function Удвоить(x As Double) As Double
+    Удвоить = x * 2
+End Function`},
+demo:'tree',demoTitle:'Project Explorer: нажмите на элемент дерева',
+quiz:[
+{q:'Какая комбинация открывает редактор VBA?',a:['Ctrl+F11','Alt+F11','Shift+F5'],ok:1,why:'Alt+F11 переключает между Excel и редактором Visual Basic.'},
+{q:'Где лучше писать обработчик события изменения листа?',a:['В стандартном модуле Module1','В модуле объекта листа (Лист1)','В модуле класса'],ok:1,why:'События листа (Worksheet_Change) пишутся в модуле самого листа.'},
+{q:'В каком формате сохранить книгу, чтобы макросы не пропали?',a:['.xlsx','.csv','.xlsm'],ok:2,why:'.xlsm — книга Excel с поддержкой макросов.'}]},
+
+{id:'t2',nums:[2,12],title:'Отличие макросов от встроенных функций Excel',forms:['Слайд','Работа в программе VBA'],
+lead:'Встроенная функция вычисляет значение и пересчитывается сама. Макрос выполняет действия: меняет данные, форматирование, листы и файлы — но только когда его запустили.',
+cards:[
+{h:'Встроенная функция',b:'<ul><li>Записывается в ячейку: <code>=СУММ(B2:B6)</code>.</li><li>Возвращает одно значение в свою ячейку.</li><li>Пересчитывается автоматически при изменении данных.</li><li>Не может менять другие ячейки и формат.</li></ul>'},
+{h:'Макрос',b:'<ul><li>Программа на VBA, запускается кнопкой, сочетанием клавиш или событием.</li><li>Может изменять любые ячейки, листы, книги.</li><li>Результат «застывает»: сам не пересчитывается.</li><li>Действия макроса нельзя отменить через Ctrl+Z.</li></ul>'},
+{h:'Безопасность',b:'<p>Макросы по умолчанию отключены: Excel показывает жёлтую панель «Включить содержимое». Функции работают всегда.</p>'},
+{h:'Мост между ними',b:'<p>Пользовательская функция (UDF) — <code>Function</code> на VBA, которую можно писать в ячейку как обычную формулу.</p>'}],
+code:{name:'Module1',src:`' Макрос: считает сумму ОДИН раз и оформляет результат
+Sub ПосчитатьИтог()
+    With Range("B7")
+        .Value = Application.WorksheetFunction.Sum(Range("B2:B6"))
+        .Font.Bold = True
+        .Interior.Color = RGB(198, 239, 206)
+    End With
+End Sub
+
+' Для сравнения формула в ячейке:  =СУММ(B2:B6)`},
+demo:'versus',demoTitle:'Формула против макроса: поменяйте числа после запуска',
+quiz:[
+{q:'Что произойдёт с результатом макроса, если после запуска изменить исходные данные?',a:['Пересчитается автоматически','Останется прежним, пока макрос не запустят снова','Ячейка станет пустой'],ok:1,why:'Макрос записывает значение один раз, это не формула.'},
+{q:'Что может сделать макрос, но не может встроенная функция?',a:['Вернуть число','Изменить формат других ячеек и создать лист','Посчитать сумму'],ok:1,why:'Функция влияет только на значение своей ячейки.'},
+{q:'Можно ли отменить действия макроса через Ctrl+Z?',a:['Да, всегда','Нет','Только в .xlsx'],ok:1,why:'Стек отмены очищается после выполнения макроса.'}]},
+
+{id:'t3',nums:[3,13],title:'Задачи и цели в проектировании кода',forms:['Слайд','Работа в программе VBA'],
+lead:'Цель отвечает на вопрос «зачем» и описывает конечный результат. Задачи отвечают на вопрос «что сделать» и разбивают цель на проверяемые шаги, каждый из которых становится процедурой или блоком кода.',
+cards:[
+{h:'Цель по SMART',b:'<ul><li><b>S</b> — конкретная;</li><li><b>M</b> — измеримая;</li><li><b>A</b> — достижимая;</li><li><b>R</b> — значимая;</li><li><b>T</b> — ограниченная по времени.</li></ul>'},
+{h:'Декомпозиция',b:'<p>Большую цель делят на задачи, задачи — на подзадачи, пока каждая не станет понятной процедурой на 10–30 строк. Так появляется структура модулей.</p>'},
+{h:'Требования',b:'<p><b>Функциональные</b> — что программа делает (сортирует, считает, печатает).</p><p><b>Нефункциональные</b> — как: скорость, удобство, надёжность, защита от ошибок ввода.</p>'},
+{h:'От задач к коду',b:'<p>Одна задача — одна процедура с понятным именем. Главный макрос вызывает их по порядку через <code>Call</code> или просто по имени.</p>'}],
+code:{name:'mdlОтчёт',src:`' Цель: формировать недельный отчёт одной кнопкой
+Sub СформироватьОтчёт()
+    ЗагрузитьДанные      ' задача 1
+    ПроверитьДанные      ' задача 2
+    ПосчитатьИтоги       ' задача 3
+    ОформитьОтчёт        ' задача 4
+    MsgBox "Отчёт готов"
+End Sub`},
+demo:'decomp',demoTitle:'Дерево целей: разложите цель на задачи',
+quiz:[
+{q:'Какая формулировка — цель, а не задача?',a:['Отсортировать таблицу по дате','Сократить время подготовки отчёта до 5 минут','Создать лист «Итоги»'],ok:1,why:'Цель описывает конечный измеримый результат, остальное — шаги.'},
+{q:'«Программа должна работать не дольше 3 секунд» — это требование…',a:['функциональное','нефункциональное'],ok:1,why:'Оно описывает качество работы, а не действие.'}]},
+
+{id:'t4',nums:[4,14],title:'Постановка цели для автоматизации отчёта',forms:['Слайд','Работа в программе VBA','Работа на ПК'],
+lead:'Прежде чем писать макрос, нужно понять, сколько времени и ошибок стоит ручная работа, и записать цель так, чтобы результат можно было измерить.',
+cards:[
+{h:'Анализ текущего процесса',b:'<ul><li>Откуда берутся данные?</li><li>Какие шаги выполняются вручную?</li><li>Сколько минут занимает один отчёт и как часто он нужен?</li><li>Где чаще всего бывают ошибки?</li></ul>'},
+{h:'Формула цели',b:'<p>«Сократить время формирования <i>отчёта</i> с <i>X</i> до <i>Y</i> минут и исключить ошибки ручного ввода за счёт макроса VBA к <i>сроку</i>».</p>'},
+{h:'Критерии успеха',b:'<ul><li>время выполнения;</li><li>количество ошибок;</li><li>число действий пользователя;</li><li>одинаковый вид отчёта каждый раз.</li></ul>'},
+{h:'Границы',b:'<p>Сразу фиксируйте, что макрос <b>не</b> делает: например, не отправляет почту и не меняет исходные данные. Это защищает от бесконечных доработок.</p>'}],
+code:{name:'mdlОтчёт',src:`' ЦЕЛЬ: отчёт по продажам за 1 клик вместо 40 минут
+' Критерий: время < 10 сек, 0 ошибок в итогах
+Sub ОтчётПоПродажам()
+    Dim t As Single
+    t = Timer
+    ' ... шаги отчёта ...
+    Debug.Print "Готово за "; Format(Timer - t, "0.00"); " сек"
+End Sub`},
+demo:'savings',demoTitle:'Калькулятор выгоды: сколько времени сэкономит макрос',
+quiz:[
+{q:'Что делают в первую очередь при постановке цели автоматизации?',a:['Пишут код','Анализируют текущий ручной процесс','Рисуют кнопку'],ok:1,why:'Без анализа неясно, что именно автоматизировать и как измерить успех.'},
+{q:'Какая цель измерима?',a:['Сделать отчёт удобнее','Ускорить работу','Готовить отчёт за 2 минуты вместо 40'],ok:2,why:'В ней есть числа «было» и «стало».'}]},
+
+{id:'t5',nums:[5],title:'Документирование цели и задач проекта',forms:['Слайд'],
+lead:'Документация объясняет, зачем написан код и как им пользоваться. Её читают преподаватель, коллеги и вы сами через полгода.',
+cards:[
+{h:'Техническое задание',b:'<ul><li>Название и назначение;</li><li>цель и задачи;</li><li>входные и выходные данные;</li><li>требования и ограничения;</li><li>порядок проверки.</li></ul>'},
+{h:'Шапка модуля',b:'<p>В начале каждого модуля — комментарий: назначение, автор, дата, версия, список процедур. Комментарии в VBA начинаются с апострофа <code>\'</code> или <code>Rem</code>.</p>'},
+{h:'Понятные имена',b:'<p>Имена говорят сами за себя: <code>ПосчитатьИтоги</code>, <code>строкаПоследняя</code>. Префиксы модулей: <code>mdl</code>, форм: <code>frm</code>, классов: <code>cls</code>.</p>'},
+{h:'Журнал изменений',b:'<p>Каждая версия — строка: дата, что изменили и почему. Это помогает найти, когда появилась ошибка.</p>'}],
+code:{name:'mdlОтчёт',src:`'==============================================
+' Модуль:    mdlОтчёт
+' Назначение: формирование отчёта по продажам
+' Цель:      сократить время отчёта до 1 минуты
+' Задачи:    1) загрузка 2) проверка 3) итоги
+' Версия:    1.0
+'==============================================
+Option Explicit`},
+demo:'docgen',demoTitle:'Генератор шапки модуля: заполните поля',
+quiz:[
+{q:'С какого символа начинается комментарий в VBA?',a:['//','#','\' (апостроф)'],ok:2,why:'Всё после апострофа до конца строки — комментарий.'},
+{q:'Что НЕ относится к разделам техзадания?',a:['Цель и задачи','Входные и выходные данные','Цвет обоев в кабинете'],ok:2,why:'ТЗ описывает программу, её данные и требования.'}]},
+
+{id:'t6',nums:[6],title:'Абсолютная и относительная адресация ячеек при выполнении макросов',forms:['Работа в программе VBA'],
+lead:'Макрорекордер записывает действия двумя способами. Абсолютные ссылки всегда указывают на одну и ту же ячейку. Относительные — на смещение от активной ячейки, поэтому макрос работает «от того места, где стоит курсор».',
+cards:[
+{h:'Абсолютная запись',b:'<p>Рекордер пишет точные адреса: <code>Range("C3").Select</code>. Где бы ни стоял курсор, макрос пойдёт в C3.</p>'},
+{h:'Относительная запись',b:'<p>Кнопка «Относительные ссылки» на вкладке Разработчик. Код: <code>ActiveCell.Offset(1, 1).Select</code> — на строку вниз и столбец вправо.</p>'},
+{h:'Знак $ в формулах',b:'<p><code>$A$1</code> — абсолютная, <code>A1</code> — относительная, <code>$A1</code> и <code>A$1</code> — смешанные. Клавиша F4 перебирает варианты.</p>'},
+{h:'Стиль R1C1',b:'<p><code>R2C3</code> — абсолютный адрес, <code>R[1]C[-1]</code> — относительный. Свойство <code>FormulaR1C1</code> удобно для копирования формул макросом.</p>'}],
+code:{name:'Module1',src:`' Абсолютная запись: всегда C3
+Sub ИтогАбсолютно()
+    Range("C3").Value = "Итого"
+End Sub
+
+' Относительная запись: от активной ячейки
+Sub ИтогОтносительно()
+    ActiveCell.Offset(1, 1).Value = "Итого"
+End Sub
+
+' Формула со смешанной ссылкой
+Sub Формула()
+    Range("D2:D6").Formula = "=B2*$B$8"
+End Sub`},
+demo:'addr',demoTitle:'Выберите активную ячейку, режим записи и запустите макрос',
+quiz:[
+{q:'Активна B2. Куда запишет ActiveCell.Offset(1, 1)?',a:['B3','C3','C2'],ok:1,why:'Одна строка вниз (3) и один столбец вправо (C).'},
+{q:'Какая ссылка не меняется при копировании формулы?',a:['A1','$A1','$A$1'],ok:2,why:'Знак $ закрепляет и столбец, и строку.'},
+{q:'Сколько раз нужно нажать F4 после A1, чтобы получить $A1?',a:['1','2','3'],ok:2,why:'A1 → $A$1 → A$1 → $A1.'}]},
+
+{id:'t7',nums:[7],title:'Постановка задач автоматизации средствами VBA',forms:['Работа в программе VBA'],
+lead:'Задача автоматизации описывается через схему «вход — обработка — выход»: какие данные приходят, что с ними делает макрос и что получает пользователь.',
+cards:[
+{h:'Вход',b:'<p>Где лежат данные (лист, диапазон, файл), их формат и объём, что вводит пользователь.</p>'},
+{h:'Обработка',b:'<p>Алгоритм: проверки, вычисления, сортировка, группировка. Какие ошибки возможны и что делать при каждой.</p>'},
+{h:'Выход',b:'<p>Результат: новый лист, таблица, диаграмма, файл или сообщение. Как он должен выглядеть.</p>'},
+{h:'Запуск',b:'<p>Кнопка на листе, сочетание клавиш, событие (<code>Workbook_Open</code>, <code>Worksheet_Change</code>) или расписание <code>Application.OnTime</code>.</p>'}],
+code:{name:'mdlЗадача',src:`Sub ОбработатьЗаявки()
+    ' ВХОД: лист "Заявки", столбцы A:D
+    Dim ws As Worksheet
+    Set ws = ThisWorkbook.Worksheets("Заявки")
+    If ws.Range("A2").Value = "" Then
+        MsgBox "Нет данных для обработки", vbExclamation
+        Exit Sub
+    End If
+    ' ОБРАБОТКА: проверка и подсчёт
+    ' ВЫХОД: лист "Итоги"
+End Sub`},
+demo:'ipo',demoTitle:'Конвейер задачи: запустите данные через макрос',
+quiz:[
+{q:'К какому этапу относится вопрос «Что делать, если ячейка пустая?»',a:['Вход','Обработка','Выход'],ok:1,why:'Обработка ошибок — часть алгоритма обработки.'},
+{q:'Какое событие запускает макрос при открытии книги?',a:['Workbook_Open','Worksheet_Change','Auto_Close'],ok:0,why:'Workbook_Open пишется в модуле ЭтаКнига.'}]},
+
+{id:'t8',nums:[8],title:'Автоматизация сортировки, фильтрации и формирования отчётов',forms:['Работа в программе VBA','Работа на ПК'],
+lead:'Сортировка, автофильтр и сводка — три самых частых действия при подготовке отчёта. В VBA каждое из них занимает несколько строк.',
+cards:[
+{h:'Сортировка',b:'<p><code>Range.Sort Key1:=..., Order1:=xlDescending, Header:=xlYes</code> или объект <code>ws.Sort</code> с несколькими ключами.</p>'},
+{h:'Фильтрация',b:'<p><code>Range.AutoFilter Field:=2, Criteria1:="Север"</code>. Видимые строки копируют через <code>SpecialCells(xlCellTypeVisible)</code>. Снять фильтр: <code>ws.AutoFilterMode = False</code>.</p>'},
+{h:'Отчёт',b:'<p>Новый лист, заголовок, итоги через <code>WorksheetFunction.SumIf</code> или словарь, оформление и диаграмма.</p>'},
+{h:'Скорость',b:'<p>Перед работой: <code>Application.ScreenUpdating = False</code>, в конце — обратно <code>True</code>.</p>'}],
+code:{name:'mdlОтчёт',src:`Sub ОтчётПоРегионам()
+    Dim ws As Worksheet
+    Set ws = Worksheets("Продажи")
+    ' 1. Сортировка по сумме по убыванию
+    ws.Range("A1").CurrentRegion.Sort _
+        Key1:=ws.Range("D1"), Order1:=xlDescending, Header:=xlYes
+    ' 2. Фильтр по региону
+    ws.Range("A1").CurrentRegion.AutoFilter Field:=2, Criteria1:="Север"
+    ' 3. Итог по видимым строкам
+    MsgBox "Север: " & Application.WorksheetFunction.Subtotal(9, ws.Range("D:D"))
+    ws.AutoFilterMode = False
+End Sub`},
+demo:'sortfilter',demoTitle:'Таблица продаж: сортируйте, фильтруйте, стройте отчёт',
+quiz:[
+{q:'Какой параметр Sort говорит, что первая строка — заголовок?',a:['Header:=xlYes','Title:=True','FirstRow:=1'],ok:0,why:'Header:=xlYes исключает заголовок из сортировки.'},
+{q:'Как скопировать только отфильтрованные строки?',a:['Range.Copy','SpecialCells(xlCellTypeVisible).Copy','Rows.Hidden.Copy'],ok:1,why:'SpecialCells выбирает только видимые ячейки.'}]},
+
+{id:'t9',nums:[9],title:'Тестирование и анализ результатов выполнения макросов',forms:['Работа в программе VBA'],
+lead:'Макрос проверяют пошагово и на подготовленных наборах данных: обычных, граничных и ошибочных. Редактор VBA даёт для этого отладчик.',
+cards:[
+{h:'Инструменты отладки',b:'<ul><li><b>F8</b> — шаг с заходом в процедуру;</li><li><b>F9</b> — точка останова;</li><li><b>Locals</b> — значения переменных;</li><li><b>Watch</b> — слежение за выражением;</li><li><b>Debug.Print</b> — вывод в Immediate.</li></ul>'},
+{h:'Тестовые случаи',b:'<ul><li>обычные данные;</li><li>граничные: 0, одна строка, пустой лист;</li><li>ошибочные: текст вместо числа;</li><li>большой объём для проверки скорости.</li></ul>'},
+{h:'Обработка ошибок',b:'<p><code>On Error GoTo Ошибка</code> переводит выполнение на метку, где выводят <code>Err.Number</code> и <code>Err.Description</code>.</p>'},
+{h:'Анализ результата',b:'<p>Сравните итог макроса с расчётом формулами вручную, засеките время через <code>Timer</code> и запишите результаты в таблицу тестов.</p>'}],
+code:{name:'mdlТест',src:`Function СреднееПоложительных(r As Range) As Double
+    Dim c As Range, s As Double, n As Long
+    For Each c In r
+        If c.Value > 0 Then
+            s = s + c.Value
+            n = n + 1
+        End If
+    Next c
+    If n > 0 Then СреднееПоложительных = s / n
+End Function`},
+demo:'debugger',demoTitle:'Отладчик: идите по коду клавишей F8 и смотрите Locals',
+quiz:[
+{q:'Какая клавиша выполняет код по одной строке?',a:['F5','F8','F9'],ok:1,why:'F5 — запуск целиком, F9 — точка останова.'},
+{q:'Пустой диапазон для функции выше — это какой тестовый случай?',a:['Обычный','Граничный','Нагрузочный'],ok:1,why:'Граничные случаи проверяют края: ноль, пустота, один элемент.'}]},
+
+{id:'t10',nums:[10],title:'Основные типы данных языка VBA',forms:['Работа в программе VBA'],
+lead:'Тип данных определяет, какие значения хранит переменная и сколько памяти она занимает. Правильный тип экономит память и защищает от ошибок.',
+cards:[
+{h:'Объявление',b:'<p><code>Dim имя As Тип</code>. Без типа переменная получает <code>Variant</code> — самый «тяжёлый» тип. <code>Option Explicit</code> заставляет объявлять всё.</p>'},
+{h:'Целые числа',b:'<p><b>Byte</b> 0…255, <b>Integer</b> −32 768…32 767, <b>Long</b> ±2,1 млрд. Для номеров строк Excel используйте <b>Long</b>: строк больше миллиона.</p>'},
+{h:'Дробные и деньги',b:'<p><b>Single</b> и <b>Double</b> — с плавающей точкой; <b>Currency</b> — 4 знака после запятой без ошибок округления, для денег.</p>'},
+{h:'Прочие',b:'<p><b>String</b> — текст, <b>Boolean</b> — True/False, <b>Date</b> — дата и время, <b>Object</b> — ссылка на объект (присваивается через <code>Set</code>).</p>'}],
+code:{name:'Module1',src:`Sub ТипыДанных()
+    Dim возраст As Byte          ' 0..255
+    Dim строка As Long           ' номер строки листа
+    Dim цена As Currency         ' деньги
+    Dim имя As String
+    Dim сдал As Boolean
+    Dim дата As Date
+    Dim лист As Worksheet
+    возраст = 17
+    цена = 1499.99
+    имя = "Студент"
+    дата = #9/1/2026#
+    Set лист = ActiveSheet
+    Debug.Print TypeName(цена)   ' Currency
+End Sub`},
+demo:'types',demoTitle:'Определитель типа и память: введите значение',
+quiz:[
+{q:'Какой тип выбрать для номера последней строки листа?',a:['Integer','Long','Byte'],ok:1,why:'Строк в Excel 1 048 576 — больше предела Integer.'},
+{q:'Что получится: Dim x As Integer: x = 32767: x = x + 1?',a:['32768','0','Ошибка Overflow (6)'],ok:2,why:'Integer не вмещает 32 768.'},
+{q:'Какой тип получит переменная без As?',a:['String','Variant','Object'],ok:1,why:'По умолчанию — Variant.'}]}
+);
+
+</script>
+<script>
+window.TOPICS = window.TOPICS || [];
+TOPICS.push(
+{id:'t15',nums:[15],title:'Время жизни и область действия переменных в VBA',forms:['Работа в программе VBA','Работа на ПК'],
+lead:'Область действия — где переменную видно. Время жизни — как долго она хранит значение. Оба свойства зависят от того, где и каким словом переменная объявлена.',
+cards:[
+{h:'Уровень процедуры',b:'<p><code>Dim</code> внутри <code>Sub</code> или <code>Function</code>. Видна только там, обнуляется при каждом вызове.</p>'},
+{h:'Static',b:'<p><code>Static n As Long</code> внутри процедуры. Видна только в ней, но сохраняет значение между вызовами.</p>'},
+{h:'Уровень модуля',b:'<p><code>Private</code> или <code>Dim</code> над первой процедурой. Видна всем процедурам модуля и живёт, пока открыт проект.</p>'},
+{h:'Глобальные',b:'<p><code>Public</code> в стандартном модуле — видна во всём проекте. Сбрасывается кнопкой Reset, оператором <code>End</code> или при закрытии книги.</p>'}],
+code:{name:'mdlСчётчик',src:`Option Explicit
+Private вМодуле As Long        ' уровень модуля
+Public  вПроекте As Long       ' виден всему проекту
+
+Sub Счётчик()
+    Dim обычная As Long        ' живёт один вызов
+    Static статичная As Long   ' помнит значение
+    обычная = обычная + 1
+    статичная = статичная + 1
+    вМодуле = вМодуле + 1
+    Debug.Print обычная, статичная, вМодуле
+End Sub`},
+demo:'scope',demoTitle:'Вызывайте процедуру и следите, кто что помнит',
+quiz:[
+{q:'Процедуру с Dim n: n = n + 1 вызвали три раза. Чему равна n на третьем вызове?',a:['1','3','0'],ok:0,why:'Локальная Dim-переменная создаётся заново при каждом вызове.'},
+{q:'Где объявить Public-переменную, чтобы она была видна во всём проекте?',a:['Внутри Sub','В начале стандартного модуля','В модуле формы внутри процедуры'],ok:1,why:'Public объявляют в разделе объявлений стандартного модуля.'},
+{q:'Что сбрасывает значения Static и модульных переменных?',a:['Конец процедуры','Оператор End или Reset','Сохранение книги'],ok:1,why:'End и Reset очищают все переменные проекта.'}]},
+
+{id:'t16',nums:[16],title:'Организация хранения и обработки данных средствами VBA',forms:['Работа на ПК'],
+lead:'Данные из ячеек выгоднее один раз прочитать в массив, обработать в памяти и записать обратно одним действием. Для наборов с ключами используют Collection и Dictionary.',
+cards:[
+{h:'Массивы',b:'<p>Статический: <code>Dim a(1 To 10) As Long</code>. Динамический: <code>Dim a() As Long</code>, затем <code>ReDim a(1 To n)</code>. <code>ReDim Preserve</code> меняет размер, сохраняя данные.</p>'},
+{h:'Диапазон в массив',b:'<p><code>arr = Range("A2:D1000").Value</code> — двумерный массив за одну операцию. Обработка в памяти в десятки раз быстрее, чем по ячейкам.</p>'},
+{h:'Collection',b:'<p>Встроенный список: <code>col.Add элемент, ключ</code>, обход через <code>For Each</code>. Удобно для заранее неизвестного количества элементов.</p>'},
+{h:'Dictionary',b:'<p><code>CreateObject("Scripting.Dictionary")</code> — пары «ключ — значение», метод <code>Exists</code>. Идеален для группировки и подсчёта итогов.</p>'}],
+code:{name:'mdlДанные',src:`Sub ИтогиПоРегионам()
+    Dim arr As Variant, i As Long
+    Dim d As Object
+    Set d = CreateObject("Scripting.Dictionary")
+    arr = Range("A2:D101").Value           ' чтение одним действием
+    For i = 1 To UBound(arr, 1)
+        d(arr(i, 2)) = d(arr(i, 2)) + arr(i, 4)
+    Next i
+    Range("F2").Resize(d.Count, 1).Value = _
+        Application.Transpose(d.Keys)
+    Range("G2").Resize(d.Count, 1).Value = _
+        Application.Transpose(d.Items)
+End Sub`},
+demo:'array',demoTitle:'Массив в памяти: меняйте размер и обрабатывайте',
+quiz:[
+{q:'Что делает ReDim Preserve?',a:['Удаляет массив','Меняет размер массива с сохранением данных','Сортирует массив'],ok:1,why:'Без Preserve содержимое массива обнуляется.'},
+{q:'Почему чтение диапазона в массив быстрее обхода ячеек?',a:['Массив меньше','Одно обращение к листу вместо тысяч','Excel не пересчитывает формулы'],ok:1,why:'Каждое обращение к ячейке — дорогой вызов к объектной модели Excel.'}]},
+
+{id:'t17',nums:[17],title:'Оператор присваивания и работа с выражениями в VBA',forms:['Работа на ПК'],
+lead:'Присваивание записывает в переменную значение выражения справа от знака =. Выражение вычисляется по приоритету операций — как в математике, но со своими особенностями.',
+cards:[
+{h:'Присваивание',b:'<p><code>x = 5</code>, <code>s = "Текст"</code>. Для объектов обязательно <code>Set</code>: <code>Set r = Range("A1")</code>. Устаревшее <code>Let x = 5</code> можно не писать.</p>'},
+{h:'Арифметика',b:'<p><code>^</code> степень, <code>*</code> <code>/</code>, <code>\\</code> целочисленное деление, <code>Mod</code> остаток, <code>+</code> <code>-</code>.</p>'},
+{h:'Строки и сравнение',b:'<p><code>&</code> склеивает строки. Сравнение: <code>= &lt;&gt; &lt; &gt; &lt;= &gt;=</code>, <code>Like</code> по шаблону.</p>'},
+{h:'Логика и приоритет',b:'<p>Порядок: <code>^</code> → унарный минус → <code>* /</code> → <code>\\</code> → <code>Mod</code> → <code>+ -</code> → <code>&</code> → сравнения → <code>Not</code> → <code>And</code> → <code>Or</code>. Сомневаетесь — ставьте скобки.</p>'}],
+code:{name:'Module1',src:`Sub Выражения()
+    Dim a As Double, b As Long, s As String, ok As Boolean
+    a = 2 + 3 * 4 ^ 2 / 8           ' 8
+    b = 17 \\ 5 + 17 Mod 5           ' 5
+    s = "Итого: " & 10 + 5          ' "Итого: 15"
+    ok = a > 5 And b < 10           ' True
+    a = -2 ^ 2                      ' -4 (степень раньше минуса)
+    Debug.Print a, b, s, ok
+End Sub`},
+demo:'expr',demoTitle:'Пошаговое вычисление выражения',
+quiz:[
+{q:'Чему равно 17 \\ 5 в VBA?',a:['3,4','3','2'],ok:1,why:'Обратный слеш — целочисленное деление.'},
+{q:'Как правильно присвоить переменной ссылку на лист?',a:['ws = ActiveSheet','Set ws = ActiveSheet','Let ws = ActiveSheet'],ok:1,why:'Объекты присваиваются только через Set.'},
+{q:'Чему равно -2 ^ 2 в VBA?',a:['4','-4'],ok:1,why:'Возведение в степень выполняется раньше унарного минуса.'}]},
+
+{id:'t18',nums:[18],title:'Организация множественного выбора с помощью Select Case',forms:[],
+lead:'Select Case сравнивает одно выражение со списком вариантов и выполняет первый подходящий блок. Это короче и читабельнее, чем длинная цепочка If…ElseIf.',
+cards:[
+{h:'Синтаксис',b:'<p><code>Select Case выражение</code> → блоки <code>Case значение</code> → необязательный <code>Case Else</code> → <code>End Select</code>.</p>'},
+{h:'Варианты условий',b:'<ul><li>список: <code>Case 1, 3, 5</code></li><li>диапазон: <code>Case 10 To 20</code></li><li>сравнение: <code>Case Is &gt;= 90</code></li><li>строки: <code>Case "Да", "да"</code></li></ul>'},
+{h:'Порядок важен',b:'<p>Выполняется только <b>первый</b> совпавший Case, остальные пропускаются. Поэтому узкие условия ставят выше широких.</p>'},
+{h:'Приём с True',b:'<p><code>Select Case True</code> и в каждом Case — логическое условие. Так можно проверять разные переменные в одной конструкции.</p>'}],
+code:{name:'mdlОценка',src:`Function Оценка(балл As Integer) As String
+    Select Case балл
+        Case 90 To 100
+            Оценка = "5 (отлично)"
+        Case 75 To 89
+            Оценка = "4 (хорошо)"
+        Case 50 To 74
+            Оценка = "3 (удовлетворительно)"
+        Case 0 To 49
+            Оценка = "2 (неудовлетворительно)"
+        Case Else
+            Оценка = "Ошибка: балл вне 0..100"
+    End Select
+End Function`},
+demo:'selectcase',demoTitle:'Двигайте балл и смотрите, какой Case сработает',
+quiz:[
+{q:'Сколько блоков Case выполнится, если подходят два?',a:['Оба','Только первый подходящий','Только последний'],ok:1,why:'После первого совпадения управление уходит за End Select.'},
+{q:'Как записать условие «больше или равно 90»?',a:['Case >= 90','Case Is >= 90','Case 90+'],ok:1,why:'Для сравнения нужно ключевое слово Is.'}]},
+
+{id:'t19',nums:[19],title:'Управление выполнением и досрочное завершение циклов в VBA',forms:['СРС'],
+lead:'Цикл не обязан проходить все итерации. Как только результат найден, его прерывают операторами Exit For или Exit Do — это экономит время на больших таблицах.',
+cards:[
+{h:'Виды циклов',b:'<ul><li><code>For i = 1 To n … Next</code> — со счётчиком;</li><li><code>For Each c In диапазон</code> — по коллекции;</li><li><code>Do While / Until … Loop</code> — с условием в начале или в конце.</li></ul>'},
+{h:'Досрочный выход',b:'<p><code>Exit For</code>, <code>Exit Do</code> — выход из цикла. <code>Exit Sub</code>, <code>Exit Function</code> — из процедуры. Оператор <code>End</code> останавливает всё и сбрасывает переменные — использовать с осторожностью.</p>'},
+{h:'Прерывание пользователем',b:'<p>Esc или Ctrl+Break останавливают макрос. <code>DoEvents</code> внутри долгого цикла даёт Excel обработать нажатия и перерисовать окно.</p>'},
+{h:'Флаги',b:'<p>Часто вместе с выходом ставят флаг: <code>найдено = True</code>, чтобы после цикла понять, чем он закончился.</p>'}],
+code:{name:'mdlПоиск',src:`Sub НайтиСтудента()
+    Dim i As Long, найдено As Boolean
+    For i = 2 To 1000
+        If Cells(i, 1).Value = "Иванов" Then
+            найдено = True
+            Exit For                ' дальше искать незачем
+        End If
+    Next i
+    If найдено Then
+        MsgBox "Найден в строке " & i
+    Else
+        MsgBox "Не найден"
+    End If
+End Sub`},
+demo:'loopscan',demoTitle:'Поиск в столбце: с Exit For и без него',
+quiz:[
+{q:'Чему равна i после Exit For на 7-й строке?',a:['7','1000','1001'],ok:0,why:'После Exit For счётчик сохраняет значение, на котором вышли.'},
+{q:'Чем опасен оператор End?',a:['Ничем','Сбрасывает все переменные и останавливает весь код','Закрывает Excel'],ok:1,why:'End мгновенно прерывает выполнение и очищает переменные проекта.'}]},
+
+{id:'t20',nums:[20],title:'Разработка алгоритмов решения задач с повторяющимися действиями',forms:['Эссе'],
+lead:'Если действие повторяется, его не копируют, а заворачивают в цикл. Алгоритм сначала рисуют блок-схемой: так видно начальные значения, условие и шаг.',
+cards:[
+{h:'Блок-схема',b:'<ul><li>овал — начало и конец;</li><li>параллелограмм — ввод и вывод;</li><li>прямоугольник — действие;</li><li>ромб — условие с выходами «да» и «нет».</li></ul>'},
+{h:'Три вида циклов',b:'<p><b>Со счётчиком</b> — число повторов известно. <b>С предусловием</b> — проверка до тела, может не выполниться ни разу. <b>С постусловием</b> — тело выполнится хотя бы один раз.</p>'},
+{h:'Типовые задачи',b:'<p>Сумма и произведение (накопитель), подсчёт по условию (счётчик), поиск максимума, перебор строк таблицы.</p>'},
+{h:'Для эссе',b:'<p>Опишите задачу из жизни, где повтор очевиден, нарисуйте блок-схему, перенесите её в код и объясните, почему цикл обязательно завершится.</p>'}],
+code:{name:'mdlАлгоритм',src:`Function Факториал(n As Integer) As Double
+    Dim i As Integer, f As Double
+    f = 1                       ' начальное значение
+    i = 1
+    Do While i <= n             ' условие
+        f = f * i               ' тело цикла
+        i = i + 1               ' шаг
+    Loop
+    Факториал = f
+End Function`},
+demo:'flow',demoTitle:'Блок-схема факториала: проследите путь по шагам',
+quiz:[
+{q:'Какой блок блок-схемы обозначает условие?',a:['Овал','Ромб','Параллелограмм'],ok:1,why:'Ромб имеет два выхода: «да» и «нет».'},
+{q:'Какой цикл выполнит тело хотя бы один раз?',a:['С предусловием','С постусловием','Никакой'],ok:1,why:'Условие проверяется после выполнения тела.'}]},
+
+{id:'t21',nums:[21],title:'Формирование требований к разработке циклических алгоритмов',forms:[],
+lead:'Прежде чем писать цикл, формулируют требования: что повторяется, сколько раз, при каком условии останавливаться и что должно получиться. Хорошие требования исключают бесконечный цикл.',
+cards:[
+{h:'Обязательные требования',b:'<ol><li>Начальные значения всех переменных.</li><li>Условие продолжения или число повторов.</li><li>Изменение переменной цикла в теле.</li><li>Гарантия завершения.</li><li>Результат после цикла.</li></ol>'},
+{h:'Граничные случаи',b:'<p>Пустой диапазон, одна строка, последняя строка листа, ячейки с ошибками или текстом вместо чисел.</p>'},
+{h:'Производительность',b:'<p>Не используйте <code>Select</code>/<code>Activate</code> в цикле, читайте данные в массив, отключайте <code>ScreenUpdating</code>, считайте последнюю строку один раз до цикла.</p>'},
+{h:'Защита',b:'<p>Для циклов <code>Do</code> полезен предохранитель: счётчик итераций с <code>Exit Do</code> после разумного предела.</p>'}],
+code:{name:'mdlТребования',src:`Sub ОбработкаСпредохранителем()
+    Dim r As Long, шаги As Long
+    r = 2                               ' 1. начальное значение
+    Do Until IsEmpty(Cells(r, 1))       ' 2. условие
+        Cells(r, 3).Value = Cells(r, 2).Value * 2
+        r = r + 1                       ' 3. изменение
+        шаги = шаги + 1
+        If шаги > 100000 Then Exit Do   ' 4. предохранитель
+    Loop
+    Debug.Print "Обработано строк: "; шаги   ' 5. результат
+End Sub`},
+demo:'loopquiz',demoTitle:'Игра: завершится цикл или зависнет?',
+quiz:[
+{q:'Что приведёт к бесконечному циклу Do While i < 10?',a:['i = i + 1 в теле','Отсутствие изменения i в теле','Exit Do в теле'],ok:1,why:'Если условие не меняется, цикл не закончится.'},
+{q:'Где лучше вычислить номер последней строки?',a:['Внутри цикла на каждой итерации','Один раз перед циклом'],ok:1,why:'Повторное вычисление внутри цикла замедляет работу.'}]},
+
+{id:'t22',nums:[22],title:'Управление средой Excel: программная работа с объектом Application',forms:[],
+lead:'Application — это сам Excel. Через него управляют обновлением экрана, предупреждениями, пересчётом, строкой состояния и вызывают функции листа.',
+cards:[
+{h:'Скорость',b:'<p><code>ScreenUpdating = False</code> — не перерисовывать экран. <code>Calculation = xlCalculationManual</code> — не пересчитывать формулы. <code>EnableEvents = False</code> — не запускать события.</p>'},
+{h:'Тишина',b:'<p><code>DisplayAlerts = False</code> — не спрашивать подтверждений, например при удалении листа. Всегда возвращайте <code>True</code> в конце.</p>'},
+{h:'Информация',b:'<p><code>StatusBar</code> — текст внизу окна, <code>Caption</code> — заголовок, <code>UserName</code>, <code>Version</code>, <code>ActiveWorkbook</code>, <code>ActiveSheet</code>.</p>'},
+{h:'Методы',b:'<p><code>WorksheetFunction.Sum(...)</code>, <code>InputBox</code>, <code>Wait</code>, <code>OnTime</code> — запуск по расписанию, <code>Run</code>, <code>Quit</code>.</p>'}],
+code:{name:'mdlСреда',src:`Sub БыстрыйРежим()
+    With Application
+        .ScreenUpdating = False
+        .Calculation = xlCalculationManual
+        .DisplayAlerts = False
+        .StatusBar = "Идёт обработка..."
+    End With
+    ' ... тяжёлая работа ...
+    With Application
+        .StatusBar = False              ' вернуть стандартный текст
+        .DisplayAlerts = True
+        .Calculation = xlCalculationAutomatic
+        .ScreenUpdating = True
+    End With
+End Sub`},
+demo:'appctl',demoTitle:'Пульт Application: меняйте свойства и смотрите на окно',
+quiz:[
+{q:'Что вернёт строке состояния стандартный текст?',a:['StatusBar = ""','StatusBar = False','StatusBar = Nothing'],ok:1,why:'Значение False возвращает управление строкой состояния Excel.'},
+{q:'Зачем отключать ScreenUpdating?',a:['Чтобы ускорить макрос и убрать мерцание','Чтобы скрыть книгу','Чтобы отключить формулы'],ok:0,why:'Excel не тратит время на перерисовку каждого шага.'}]},
+
+{id:'t23',nums:[23],title:'Объект Worksheet: управление рабочими листами Excel',forms:[],
+lead:'Каждый лист книги — объект Worksheet в коллекции Worksheets. Макрос может создавать, переименовывать, копировать, перемещать, скрывать и защищать листы.',
+cards:[
+{h:'Обращение к листу',b:'<p>По имени <code>Worksheets("Отчёт")</code>, по номеру <code>Worksheets(1)</code>, по кодовому имени <code>Лист1</code>. <code>Sheets</code> включает ещё и листы диаграмм.</p>'},
+{h:'Создание и удаление',b:'<p><code>Worksheets.Add(After:=...)</code>, <code>.Name = "..."</code>, <code>.Copy</code>, <code>.Move</code>, <code>.Delete</code> (с подтверждением, если не отключить DisplayAlerts).</p>'},
+{h:'Видимость и цвет',b:'<p><code>Visible = xlSheetHidden</code> — скрыт, <code>xlSheetVeryHidden</code> — не показать через меню. <code>Tab.Color = RGB(...)</code> — цвет ярлыка.</p>'},
+{h:'Защита и события',b:'<p><code>Protect "пароль"</code> / <code>Unprotect</code>. События листа: <code>Worksheet_Change</code>, <code>Worksheet_Activate</code>, <code>Worksheet_SelectionChange</code>.</p>'}],
+code:{name:'mdlЛисты',src:`Sub ЛистОтчёта()
+    Dim ws As Worksheet
+    Set ws = Worksheets.Add(After:=Worksheets(Worksheets.Count))
+    ws.Name = "Отчёт " & Format(Date, "dd.mm")
+    ws.Tab.Color = RGB(16, 124, 65)
+    ws.Range("A1").Value = "Отчёт за " & Date
+    Worksheets("Черновик").Visible = xlSheetHidden
+End Sub`},
+demo:'sheets',demoTitle:'Ярлыки листов: управляйте книгой кнопками',
+quiz:[
+{q:'Какой режим скрытия нельзя отменить через меню Excel?',a:['xlSheetHidden','xlSheetVeryHidden','xlSheetVisible'],ok:1,why:'VeryHidden снимается только кодом или в окне Properties.'},
+{q:'Как добавить лист в конец книги?',a:['Worksheets.Add After:=Worksheets(Worksheets.Count)','Worksheets.New','Sheets.Insert Last'],ok:0,why:'After указывает, после какого листа вставить новый.'}]},
+
+{id:'t24',nums:[24],title:'Программная обработка ячеек и диапазонов средствами VBA',forms:[],
+lead:'Range и Cells — главные инструменты работы с данными. Через них читают и записывают значения, формулы и форматы, а Offset, Resize и End помогают «ходить» по таблице.',
+cards:[
+{h:'Адресация',b:'<p><code>Range("A1:C3")</code>, <code>Cells(строка, столбец)</code>, <code>Range(Cells(1,1), Cells(3,3))</code>. Cells удобен в циклах: номера вместо букв.</p>'},
+{h:'Перемещение',b:'<p><code>Offset(строк, столбцов)</code> — сдвиг, <code>Resize(строк, столбцов)</code> — новый размер, <code>CurrentRegion</code> — вся таблица вокруг ячейки.</p>'},
+{h:'Последняя строка',b:'<p><code>Cells(Rows.Count, 1).End(xlUp).Row</code> — номер последней заполненной строки в столбце A. Основа большинства циклов по таблице.</p>'},
+{h:'Свойства',b:'<p><code>Value</code>, <code>Formula</code>, <code>Text</code>, <code>Font.Bold</code>, <code>Interior.Color</code>, <code>NumberFormat</code>; методы <code>ClearContents</code>, <code>Copy</code>, <code>Sort</code>.</p>'}],
+code:{name:'mdlЯчейки',src:`Sub РаботаСДиапазонами()
+    Dim последняя As Long
+    последняя = Cells(Rows.Count, 1).End(xlUp).Row
+    Range("A1:D1").Font.Bold = True
+    Range("D2:D" & последняя).Formula = "=B2*C2"
+    Cells(последняя + 1, 3).Value = "Итого:"
+    Cells(последняя + 1, 4).Formula = _
+        "=SUM(D2:D" & последняя & ")"
+    Range("A1").CurrentRegion.Borders.LineStyle = xlContinuous
+End Sub`},
+demo:'range',demoTitle:'Введите выражение — диапазон подсветится на листе',
+quiz:[
+{q:'Какой диапазон даёт Range("B2").Resize(2, 3)?',a:['B2:C3','B2:D3','B2:E4'],ok:1,why:'2 строки (2–3) и 3 столбца (B–D).'},
+{q:'Cells(3, 2) — это ячейка…',a:['C2','B3','2C'],ok:1,why:'Сначала строка (3), потом столбец (2 = B).'},
+{q:'Что вернёт Range("A1").CurrentRegion?',a:['Только A1','Весь блок заполненных ячеек вокруг A1','Весь лист'],ok:1,why:'CurrentRegion ограничен пустыми строками и столбцами.'}]}
+);
+
+</script>
+<script>
+{
+const { esc, hl, sleep, confetti } = U;
+
+/* 1. Project Explorer */
+DEMOS.tree = root => {
+  const T = [
+    { n: 'VBAProject (Книга1.xlsm)', ic: 'p', kids: [
+      { n: 'Microsoft Excel Objects', ic: 'f', kids: [
+        { n: 'Лист1 (Лист1)', ic: 's', d: 'Модуль объекта листа. Здесь пишут обработчики событий именно этого листа: изменение ячеек, выделение, активация.', c: "Private Sub Worksheet_Change(ByVal Target As Range)\n    If Target.Column = 2 Then Target.Font.Bold = True\nEnd Sub" },
+        { n: 'ЭтаКнига', ic: 'b', d: 'Модуль объекта книги (ThisWorkbook). События всей книги: открытие, закрытие, сохранение, создание листа.', c: "Private Sub Workbook_Open()\n    MsgBox \"Добро пожаловать!\"\nEnd Sub" }]},
+      { n: 'Forms', ic: 'f', kids: [
+        { n: 'UserForm1', ic: 'u', d: 'Пользовательская форма: окно с полями, кнопками и списками. Код формы обрабатывает нажатия на её элементы.', c: "Private Sub CommandButton1_Click()\n    Range(\"A1\").Value = TextBox1.Text\n    Unload Me\nEnd Sub" }]},
+      { n: 'Modules', ic: 'f', kids: [
+        { n: 'Module1', ic: 'm', d: 'Стандартный модуль. Основное место для макросов (Sub) и пользовательских функций (Function), доступных из всей книги.', c: "Sub Приветствие()\n    MsgBox \"Привет, \" & Application.UserName\nEnd Sub" }]},
+      { n: 'Class Modules', ic: 'f', kids: [
+        { n: 'clsСтудент', ic: 'k', d: 'Модуль класса: описание собственного объекта со свойствами и методами. Экземпляр создаётся через New.', c: "Public Имя As String\nPublic Балл As Integer\n\nPublic Function Сдал() As Boolean\n    Сдал = Балл >= 50\nEnd Function" }]}]}];
+  const icon = t => ({ p: '#2b7cd3', f: '#d9a400', s: '#107c41', b: '#107c41', u: '#7a4fd0', m: '#2b7cd3', k: '#d83b01' })[t];
+  let flat = [], sel = null;
+  const draw = (nodes, lvl) => nodes.map(nd => {
+    const i = flat.push(nd) - 1, kids = nd.kids ? '<ul class="tk" style="margin:0;padding:0;list-style:none">' + draw(nd.kids, lvl + 1) + '</ul>' : '';
+    return '<li><button type="button" class="tn" data-i="' + i + '" style="display:flex;gap:8px;align-items:center;border:0;background:none;width:100%;text-align:left;min-height:36px;padding:4px 8px 4px ' + (8 + lvl * 18) + 'px;border-radius:6px;font-size:14px"><span style="width:14px;color:var(--mut)">' + (nd.kids ? '▾' : '') + '</span><i style="width:14px;height:14px;border-radius:3px;flex:none;background:' + icon(nd.ic) + '"></i>' + esc(nd.n) + '</button>' + kids + '</li>';
+  }).join('');
+  root.innerHTML = '<div class="grid2"><div class="card" style="padding:8px;background:var(--bg)"><div style="font-size:13px;color:var(--mut);padding:4px 8px 6px;border-bottom:1px solid var(--line);margin-bottom:4px">Project — VBAProject</div><ul style="margin:0;padding:0;list-style:none">' + draw(T, 0) + '</ul></div><div id="trInfo"></div></div>';
+  const info = root.querySelector('#trInfo');
+  const show = i => {
+    const nd = flat[i];
+    root.querySelectorAll('.tn').forEach(b => b.style.background = b.dataset.i == i ? 'var(--sel)' : 'none');
+    if (nd.kids) return;
+    info.innerHTML = '<div class="card reveal"><h4>' + esc(nd.n) + '</h4><p>' + esc(nd.d) + '</p></div><div class="code reveal" style="margin-top:10px"><div class="code-h"><span>' + esc(nd.n) + ' (Код)</span></div><pre>' + hl(nd.c) + '</pre></div>';
+  };
+  root.addEventListener('click', e => {
+    const b = e.target.closest('.tn'); if (!b) return;
+    const nd = flat[b.dataset.i];
+    if (nd.kids) { const ul = b.nextElementSibling; const open = ul.style.display !== 'none'; ul.style.display = open ? 'none' : ''; b.firstChild.textContent = open ? '▸' : '▾'; }
+    else show(b.dataset.i);
+  });
+  show(flat.findIndex(n => n.n === 'Module1'));
+};
+
+/* 2. Formula vs macro */
+DEMOS.versus = root => {
+  const v = [1200, 850, 430, 990, 610];
+  let macro = null, stale = false, recalc = 0;
+  root.innerHTML = '<div class="grid2"><div><p class="note" style="margin-top:0">Продажи, B2:B6 — меняйте числа</p><div class="scroll"><table class="sheet"><tr><th></th><th>A</th><th>B</th></tr>' +
+    v.map((x, i) => '<tr><th>' + (i + 2) + '</th><td style="text-align:left">День ' + (i + 1) + '</td><td style="padding:0"><input type="number" data-i="' + i + '" value="' + x + '" aria-label="Ячейка B' + (i + 2) + '" style="width:100px;border:0;border-radius:0;text-align:right;min-height:30px;padding:4px 6px;background:transparent"></td></tr>').join('') +
+    '</table></div></div><div style="display:grid;gap:12px"><div class="card"><h4>Формула в ячейке B7</h4><p class="mono" style="margin:0 0 6px;color:var(--mut)">=СУММ(B2:B6)</p><div class="big-n" id="vsF" style="font-size:44px">0</div><small class="note" id="vsR"></small></div>' +
+    '<div class="card" id="vsMC"><h4>Макрос ПосчитатьИтог</h4><p class="mono" style="margin:0 0 6px;color:var(--mut)">Range("B8").Value = Sum(...)</p><div class="big-n" id="vsM" style="font-size:44px;color:var(--mut)">—</div><div class="row" style="margin-top:8px"><button class="btn p" id="vsRun" type="button">▶ Запустить макрос</button><span id="vsS" class="chip a" hidden>Устарело: данные изменились</span></div></div></div></div>';
+  const sum = () => v.reduce((a, b) => a + b, 0);
+  const F = root.querySelector('#vsF'), M = root.querySelector('#vsM'), S = root.querySelector('#vsS');
+  const upd = () => { F.textContent = sum().toLocaleString('ru-RU'); F.classList.remove('reveal'); void F.offsetWidth; F.classList.add('reveal'); root.querySelector('#vsR').textContent = 'Пересчитано автоматически: ' + recalc + ' раз'; S.hidden = !stale; };
+  root.addEventListener('input', e => { const i = e.target.dataset.i; if (i == null) return; v[i] = +e.target.value || 0; recalc++; if (macro !== null && macro !== sum()) stale = true; else stale = false; upd(); });
+  root.querySelector('#vsRun').onclick = () => { macro = sum(); stale = false; M.textContent = macro.toLocaleString('ru-RU'); M.style.color = 'var(--g)'; M.classList.remove('reveal'); void M.offsetWidth; M.classList.add('reveal'); upd(); };
+  upd();
+};
+
+/* 3. Goal tree */
+DEMOS.decomp = root => {
+  const G = 'Готовить отчёт по продажам за 2 минуты вместо 40, без ошибок в итогах';
+  const tasks = [
+    { t: 'Загрузить данные', p: 'ЗагрузитьДанные', s: ['Открыть файл выгрузки', 'Скопировать таблицу на лист «Данные»'] },
+    { t: 'Проверить данные', p: 'ПроверитьДанные', s: ['Найти пустые ячейки', 'Проверить, что суммы — числа'] },
+    { t: 'Посчитать итоги', p: 'ПосчитатьИтоги', s: ['Сгруппировать по регионам', 'Найти общую сумму и среднее'] },
+    { t: 'Оформить отчёт', p: 'ОформитьОтчёт', s: ['Создать лист «Отчёт»', 'Добавить заголовок и диаграмму'] }];
+  root.innerHTML = '<div style="text-align:center"><div class="card" style="display:inline-block;max-width:560px;background:var(--g);color:#fff;border:0"><small style="opacity:.8">Цель</small><h4 style="font-size:19px;margin:2px 0 0">' + esc(G) + '</h4></div></div>' +
+    '<div style="width:2px;height:22px;background:var(--line);margin:0 auto"></div><div class="grid2" id="dcT" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))"></div>' +
+    '<div class="row" style="margin-top:14px"><button class="btn p" id="dcGo" type="button">Разбить на задачи</button><button class="btn" id="dcCode" type="button">Показать как код</button><button class="btn" id="dcReset" type="button">Сброс</button></div><div id="dcOut" style="margin-top:12px"></div>';
+  const box = root.querySelector('#dcT');
+  const go = async () => {
+    box.innerHTML = '';
+    for (const [i, t] of tasks.entries()) {
+      box.insertAdjacentHTML('beforeend', '<button type="button" class="card reveal dcI" data-i="' + i + '" style="text-align:left;cursor:pointer"><small style="color:var(--mut)">Задача ' + (i + 1) + '</small><h4>' + esc(t.t) + '</h4><div class="dcS"></div><small class="note">Нажмите, чтобы разбить</small></button>');
+      await sleep(220);
+    }
+  };
+  box.addEventListener('click', async e => {
+    const c = e.target.closest('.dcI'); if (!c || c.dataset.open) return; c.dataset.open = 1;
+    const s = c.querySelector('.dcS'); c.querySelector('.note').remove();
+    for (const x of tasks[c.dataset.i].s) { s.insertAdjacentHTML('beforeend', '<div class="reveal" style="font-size:14px;padding:4px 0 4px 10px;border-left:2px solid var(--g);margin:4px 0">' + esc(x) + '</div>'); await sleep(160); }
+    s.insertAdjacentHTML('beforeend', '<code class="reveal">' + esc(tasks[c.dataset.i].p) + '()</code>');
+  });
+  root.querySelector('#dcGo').onclick = go;
+  root.querySelector('#dcReset').onclick = () => { box.innerHTML = ''; root.querySelector('#dcOut').innerHTML = ''; };
+  root.querySelector('#dcCode').onclick = () => {
+    const src = "' Цель: " + G + "\nSub СформироватьОтчёт()\n" + tasks.map(t => '    ' + t.p + "    ' " + t.t.toLowerCase()).join('\n') + "\nEnd Sub\n\n" + tasks.map(t => 'Sub ' + t.p + '()\n' + t.s.map(x => "    ' " + x).join('\n') + '\nEnd Sub').join('\n\n');
+    root.querySelector('#dcOut').innerHTML = '<div class="code reveal"><div class="code-h"><span>mdlОтчёт (Код)</span><button class="btn cp" type="button">Копировать</button></div><pre>' + hl(src) + '</pre></div>';
+  };
+  go();
+};
+
+/* 4. Savings calculator */
+DEMOS.savings = root => {
+  const F = [['sv1', 'Минут на отчёт вручную', 5, 180, 40], ['sv2', 'Отчётов в месяц', 1, 60, 8], ['sv3', 'Минут на отчёт с макросом', 0.5, 15, 1], ['sv4', 'Часов на разработку макроса', 1, 40, 6]];
+  root.innerHTML = '<div class="grid2"><div style="display:grid;gap:10px">' + F.map(f => '<label class="f" for="' + f[0] + '">' + f[1] + ': <b id="' + f[0] + 'v" style="color:var(--ink)"></b><input type="range" id="' + f[0] + '" min="' + f[2] + '" max="' + f[3] + '" step="' + (f[2] < 1 ? 0.5 : 1) + '" value="' + f[4] + '"></label>').join('') +
+    '</div><div><small style="color:var(--mut)">Экономия за учебный год (10 месяцев)</small><div class="big-n"><span id="svH">0</span> ч</div>' +
+    '<div style="display:grid;gap:8px;margin:12px 0"><div><small>Вручную</small><div class="bar" style="width:100%;height:22px;background:var(--pan2)"><i id="svB1" style="background:var(--acc)"></i></div></div><div><small>С макросом (включая разработку)</small><div class="bar" style="width:100%;height:22px;background:var(--pan2)"><i id="svB2" style="background:var(--g)"></i></div></div></div>' +
+    '<p id="svP" style="font-weight:600"></p></div></div><div class="card" style="margin-top:12px"><h4>Формулировка цели</h4><p id="svG" style="margin:0"></p></div>';
+  const $ = id => root.querySelector('#' + id);
+  const upd = () => {
+    const [a, n, b, d] = F.map(f => +$(f[0]).value);
+    F.forEach(f => $(f[0] + 'v').textContent = $(f[0]).value);
+    const man = a * n * 10 / 60, aut = b * n * 10 / 60 + d, save = man - aut;
+    $('svH').textContent = Math.max(0, save).toFixed(1).replace('.', ',');
+    const mx = Math.max(man, aut);
+    $('svB1').style.width = man / mx * 100 + '%'; $('svB2').style.width = aut / mx * 100 + '%';
+    const pay = a > b ? Math.ceil(d * 60 / (a - b)) : Infinity;
+    $('svP').textContent = isFinite(pay) ? 'Макрос окупится после ' + pay + ' отчётов (≈ ' + Math.ceil(pay / n) + ' мес.)' : 'С такими числами макрос не окупится';
+    $('svG').textContent = 'Сократить время формирования отчёта с ' + a + ' до ' + b + ' мин. за счёт макроса VBA, сэкономив около ' + Math.max(0, Math.round(save)) + ' ч за учебный год и исключив ошибки ручного подсчёта.';
+  };
+  root.addEventListener('input', upd); upd();
+};
+
+/* 5. Module header generator */
+DEMOS.docgen = root => {
+  const F = [['dgM', 'Модуль', 'mdlОтчёт'], ['dgN', 'Назначение', 'Формирование отчёта по продажам'], ['dgG', 'Цель', 'Готовить отчёт за 1 минуту вместо 40'], ['dgA', 'Автор', 'Студент группы 2 ПВТ 25-2'], ['dgV', 'Версия', '1.0']];
+  root.innerHTML = '<div class="grid2"><div style="display:grid;gap:8px">' + F.map(f => '<label class="f" for="' + f[0] + '">' + f[1] + '<input type="text" id="' + f[0] + '" value="' + esc(f[2]) + '"></label>').join('') +
+    '<label class="f" for="dgT">Задачи (по одной в строке)<textarea id="dgT">Загрузить данные\nПроверить данные\nПосчитать итоги</textarea></label><button class="btn p" id="dgGo" type="button">Сгенерировать шапку</button></div>' +
+    '<div class="code"><div class="code-h"><span>Шапка модуля</span><button class="btn cp" type="button">Копировать</button></div><pre id="dgOut" style="min-height:280px"></pre></div></div>';
+  const build = () => {
+    const g = id => root.querySelector('#' + id).value.trim();
+    const t = g('dgT').split('\n').filter(Boolean).map((x, i) => "'            " + (i + 1) + ') ' + x);
+    const d = new Date(), ds = String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear();
+    return ["'" + '='.repeat(46), "' Модуль:     " + g('dgM'), "' Назначение: " + g('dgN'), "' Цель:       " + g('dgG'), "' Задачи:", ...t, "' Автор:      " + g('dgA'), "' Дата:       " + ds, "' Версия:     " + g('dgV'), "'" + '='.repeat(46), 'Option Explicit'].join('\n');
+  };
+  let tok = 0;
+  const type = async () => {
+    const my = ++tok, src = build(), out = root.querySelector('#dgOut');
+    for (let i = 0; i <= src.length; i += 3) { if (my !== tok) return; out.innerHTML = hl(src.slice(0, i)) + '<span style="border-left:2px solid var(--g);animation:pageIn .6s infinite alternate"> </span>'; await sleep(8); }
+    out.innerHTML = hl(src);
+  };
+  root.querySelector('#dgGo').onclick = type;
+  root.querySelector('#dgOut').innerHTML = hl(build());
+};
+}
+
+</script>
+<script>
+{
+const { esc, hl, sleep, confetti, sheet, col } = U;
+const td = (root, r, c) => root.querySelector('td[data-r="' + r + '"][data-c="' + c + '"]');
+
+/* 6. Absolute vs relative */
+DEMOS.addr = root => {
+  let act = [1, 1], rel = false;
+  root.innerHTML = '<div class="row" style="margin-bottom:10px"><button class="btn" id="adA" type="button" aria-pressed="true">Абсолютные ссылки</button><button class="btn" id="adR" type="button" aria-pressed="false">Относительные ссылки</button><button class="btn p" id="adGo" type="button">▶ Запустить макрос</button><button class="btn" id="adC" type="button">Очистить</button></div>' +
+    '<div class="grid2"><div>' + sheet(7, 6) + '<p class="note">Нажмите на ячейку, чтобы сделать её активной.</p></div><div><div class="code"><div class="code-h"><span>Записанный макрос</span></div><pre id="adCode"></pre></div><p id="adMsg" style="margin-top:10px;font-weight:600"></p>' +
+    '<div class="card" style="margin-top:12px"><h4>Клавиша F4 в формуле</h4><div class="row"><span class="big-n mono" id="adRef" style="font-size:36px;min-width:4.5ch">A1</span><button class="btn" id="adF4" type="button">F4</button></div><p class="note" id="adRefT"></p></div></div></div>';
+  const code = root.querySelector('#adCode');
+  const mark = () => { root.querySelectorAll('td').forEach(t => t.classList.remove('act')); td(root, ...act).classList.add('act'); };
+  const setMode = r => { rel = r; root.querySelector('#adA').setAttribute('aria-pressed', !r); root.querySelector('#adR').setAttribute('aria-pressed', r); code.innerHTML = hl(r ? "Sub ИтогОтносительно()\n    ActiveCell.Offset(1, 1).Value = \"Итого\"\nEnd Sub" : "Sub ИтогАбсолютно()\n    Range(\"C3\").Value = \"Итого\"\nEnd Sub"); };
+  root.querySelector('table').addEventListener('click', e => { const t = e.target.closest('td'); if (!t) return; act = [+t.dataset.r, +t.dataset.c]; mark(); root.querySelector('#adMsg').textContent = 'Активная ячейка: ' + col(act[1]) + (act[0] + 1); });
+  root.querySelector('#adA').onclick = () => setMode(false);
+  root.querySelector('#adR').onclick = () => setMode(true);
+  root.querySelector('#adC').onclick = () => root.querySelectorAll('td').forEach(t => { t.textContent = ''; t.classList.remove('hit'); });
+  root.querySelector('#adGo').onclick = async () => {
+    const tg = rel ? [act[0] + 1, act[1] + 1] : [2, 2];
+    const msg = root.querySelector('#adMsg');
+    if (tg[0] > 6 || tg[1] > 5) { msg.textContent = 'Ошибка 1004: смещение выходит за пределы этой мини-таблицы'; return; }
+    let [r, c] = act;
+    while (r !== tg[0] || c !== tg[1]) { if (r !== tg[0]) r += Math.sign(tg[0] - r); else c += Math.sign(tg[1] - c); const t = td(root, r, c); t.classList.add('hit'); await sleep(140); t.classList.remove('hit'); }
+    const t = td(root, ...tg); t.textContent = 'Итого'; t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop');
+    msg.textContent = (rel ? 'Относительно: от ' + col(act[1]) + (act[0] + 1) + ' → ' : 'Абсолютно: всегда → ') + col(tg[1]) + (tg[0] + 1);
+  };
+  const refs = [['A1', 'Относительная: при копировании меняются и столбец, и строка'], ['$A$1', 'Абсолютная: закреплены столбец и строка'], ['A$1', 'Смешанная: закреплена строка'], ['$A1', 'Смешанная: закреплён столбец']];
+  let ri = 0;
+  const showRef = () => { root.querySelector('#adRef').textContent = refs[ri][0]; root.querySelector('#adRefT').textContent = refs[ri][1]; };
+  root.querySelector('#adF4').onclick = () => { ri = (ri + 1) % 4; showRef(); const e = root.querySelector('#adRef'); e.classList.remove('reveal'); void e.offsetWidth; e.classList.add('reveal'); };
+  setMode(false); mark(); showRef();
+};
+
+/* 7. Input-processing-output conveyor */
+DEMOS.ipo = root => {
+  const st = [['Вход', 'Лист «Заявки»', ['Где лежат данные?', 'Какой формат и объём?', 'Что вводит пользователь?']], ['Обработка', 'Макрос VBA', ['Какие проверки нужны?', 'Какие вычисления?', 'Что делать при ошибке?']], ['Выход', 'Лист «Итоги»', ['Что получит пользователь?', 'Как выглядит результат?', 'Куда его сохранить?']]];
+  root.innerHTML = '<div style="position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px" id="ipL">' + st.map((s, i) => '<div class="card" style="text-align:center;background:' + (i === 1 ? 'var(--g);color:#fff;border:0' : 'var(--pan)') + '"><h4 style="font-size:18px">' + s[0] + '</h4><small>' + s[1] + '</small><div class="big-n" id="ip' + i + '" style="font-size:34px;color:inherit">0</div></div>').join('') +
+    '<div id="ipLane" style="position:absolute;inset:0;pointer-events:none"></div></div><div class="row" style="margin:12px 0"><button class="btn p" id="ipGo" type="button">▶ Запустить 12 заявок</button><span class="chip a" id="ipBad">Отклонено: 0</span></div>' +
+    '<div class="grid3">' + st.map(s => '<div class="card"><h4>' + s[0] + ': что выяснить</h4><ul>' + s[2].map(q => '<li>' + q + '</li>').join('') + '</ul></div>').join('') + '</div>';
+  const lane = root.querySelector('#ipLane');
+  let busy = false;
+  root.querySelector('#ipGo').onclick = async () => {
+    if (busy) return; busy = true;
+    const cnt = [0, 0, 0]; let bad = 0; [0, 1, 2].forEach(i => root.querySelector('#ip' + i).textContent = 0);
+    const W = lane.clientWidth, H = lane.clientHeight;
+    for (let k = 0; k < 12; k++) {
+      const err = k % 4 === 2;
+      const d = document.createElement('i');
+      d.style.cssText = 'position:absolute;width:14px;height:14px;border-radius:50%;top:' + (H / 2 - 7 + (k % 3 - 1) * 10) + 'px;left:' + (W / 6) + 'px;background:' + (err ? 'var(--bad)' : '#ffd23f') + ';box-shadow:0 0 0 2px var(--bg);transition:left .6s ease,top .6s ease,opacity .4s';
+      lane.appendChild(d); cnt[0]++; root.querySelector('#ip0').textContent = cnt[0];
+      (async () => {
+        await sleep(30); d.style.left = (W / 2 - 7) + 'px'; await sleep(650);
+        cnt[1]++; root.querySelector('#ip1').textContent = cnt[1];
+        if (err) { d.style.top = (H + 10) + 'px'; d.style.opacity = 0; bad++; root.querySelector('#ipBad').textContent = 'Отклонено: ' + bad + ' (пустые или ошибочные)'; }
+        else { d.style.left = (W * 5 / 6 - 7) + 'px'; await sleep(650); cnt[2]++; root.querySelector('#ip2').textContent = cnt[2]; d.style.opacity = 0; }
+        await sleep(450); d.remove();
+      })();
+      await sleep(260);
+    }
+    await sleep(1500); busy = false;
+  };
+};
+
+/* 8. Sort / filter / report */
+DEMOS.sortfilter = root => {
+  const D = [['Абенов', 'Север', 'Ноутбук', 452000], ['Ким', 'Юг', 'Монитор', 128000], ['Петрова', 'Запад', 'Принтер', 96000], ['Сейткали', 'Север', 'Мышь', 18000], ['Ли', 'Восток', 'Ноутбук', 389000], ['Орлова', 'Юг', 'Клавиатура', 24000], ['Жумабаев', 'Запад', 'Монитор', 151000], ['Гусева', 'Восток', 'Принтер', 87000], ['Нуртаев', 'Север', 'Сканер', 64000], ['Иванов', 'Юг', 'Ноутбук', 415000]].map((r, i) => ({ id: i, m: r[0], g: r[1], t: r[2], s: r[3] }));
+  let rows = D.slice(), flt = 'Все';
+  const C = {
+    sum: "ws.Range(\"A1\").CurrentRegion.Sort _\n    Key1:=ws.Range(\"D1\"), Order1:=xlDescending, Header:=xlYes",
+    man: "ws.Range(\"A1\").CurrentRegion.Sort _\n    Key1:=ws.Range(\"A1\"), Order1:=xlAscending, Header:=xlYes",
+    flt: g => g === 'Все' ? 'ws.AutoFilterMode = False' : "ws.Range(\"A1\").CurrentRegion.AutoFilter _\n    Field:=2, Criteria1:=\"" + g + "\"",
+    rep: "Set d = CreateObject(\"Scripting.Dictionary\")\nFor i = 2 To последняя\n    d(Cells(i, 2).Value) = d(Cells(i, 2).Value) + Cells(i, 4).Value\nNext i"
+  };
+  root.innerHTML = '<div class="row" style="margin-bottom:10px"><button class="btn" id="sfS" type="button">Сумма ↓</button><button class="btn" id="sfM" type="button">Менеджер А→Я</button><label class="f" for="sfF" style="display:flex;align-items:center;gap:6px">Регион <select id="sfF">' + ['Все', 'Север', 'Юг', 'Запад', 'Восток'].map(g => '<option>' + g + '</option>').join('') + '</select></label><button class="btn p" id="sfR" type="button">Сформировать отчёт</button><button class="btn" id="sfX" type="button">Сброс</button></div>' +
+    '<div class="scroll"><table class="sheet" style="width:100%"><thead><tr><th>A · Менеджер</th><th>B · Регион</th><th>C · Товар</th><th>D · Сумма, ₸</th></tr></thead><tbody id="sfB"></tbody></table></div><p class="note">Пример данных для демонстрации.</p><div class="grid2" style="margin-top:12px"><div class="code"><div class="code-h"><span>Последнее действие в VBA</span></div><pre id="sfC"></pre></div><div id="sfRep"></div></div>';
+  const B = root.querySelector('#sfB');
+  const draw = () => {
+    const old = new Map([...B.children].map(tr => [tr.dataset.id, tr.getBoundingClientRect().top]));
+    const vis = rows.filter(r => flt === 'Все' || r.g === flt);
+    B.innerHTML = vis.map(r => '<tr data-id="' + r.id + '"><td style="text-align:left">' + esc(r.m) + '</td><td style="text-align:left">' + r.g + '</td><td style="text-align:left">' + r.t + '</td><td style="white-space:nowrap">' + r.s.toLocaleString('ru-RU') + '</td></tr>').join('');
+    [...B.children].forEach(tr => { const o = old.get(tr.dataset.id); if (o == null) { tr.animate([{ opacity: 0 }, { opacity: 1 }], 400); return; } const dy = o - tr.getBoundingClientRect().top; if (dy) tr.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.2,.8,.2,1)' }); });
+  };
+  const code = s => root.querySelector('#sfC').innerHTML = hl(s);
+  root.querySelector('#sfS').onclick = () => { rows.sort((a, b) => b.s - a.s); draw(); code(C.sum); };
+  root.querySelector('#sfM').onclick = () => { rows.sort((a, b) => a.m.localeCompare(b.m, 'ru')); draw(); code(C.man); };
+  root.querySelector('#sfF').onchange = e => { flt = e.target.value; draw(); code(C.flt(flt)); };
+  root.querySelector('#sfX').onclick = () => { rows = D.slice(); flt = 'Все'; root.querySelector('#sfF').value = 'Все'; root.querySelector('#sfRep').innerHTML = ''; draw(); code(C.flt('Все')); };
+  root.querySelector('#sfR').onclick = () => {
+    const t = {}; D.forEach(r => t[r.g] = (t[r.g] || 0) + r.s);
+    const e = Object.entries(t).sort((a, b) => b[1] - a[1]), mx = e[0][1], tot = e.reduce((a, b) => a + b[1], 0);
+    root.querySelector('#sfRep').innerHTML = '<div class="card reveal"><h4>Отчёт: продажи по регионам</h4>' + e.map(([g, s]) => '<div style="display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:8px;align-items:center;margin:6px 0"><span>' + g + '</span><div style="height:18px;background:var(--pan2);border-radius:5px;overflow:hidden"><i class="sfBar" data-w="' + (s / mx * 100) + '" style="display:block;height:100%;width:0;background:var(--g);transition:width .8s cubic-bezier(.2,.8,.2,1)"></i></div><b style="white-space:nowrap;font-variant-numeric:tabular-nums">' + s.toLocaleString('ru-RU') + '</b></div>').join('') + '<p style="margin:8px 0 0">Итого: <b>' + tot.toLocaleString('ru-RU') + ' ₸</b></p></div>';
+    requestAnimationFrame(() => requestAnimationFrame(() => root.querySelectorAll('.sfBar').forEach(b => b.style.width = b.dataset.w + '%')));
+    code(C.rep);
+  };
+  draw(); code(C.flt('Все'));
+};
+
+/* 9. Debugger */
+DEMOS.debugger = (root, tp) => {
+  const src = tp.code.src;
+  let vals, trace, pos, bps = new Set([4]), timer = null;
+  root.innerHTML = '<div class="row" style="margin-bottom:10px"><label class="f" for="dbV" style="display:flex;align-items:center;gap:8px">A1:A5 <input type="text" id="dbV" value="4; -2; 0; 6; 5" style="width:170px"></label><button class="btn p" id="dbStep" type="button">F8 Шаг</button><button class="btn" id="dbRun" type="button">F5 Продолжить</button><button class="btn" id="dbReset" type="button">Сброс</button></div>' +
+    '<div class="grid2"><div class="code"><div class="code-h"><span>mdlТест (Код) — нажмите на строку, чтобы поставить точку останова</span></div><pre id="dbC" style="cursor:pointer">' + hl(src) + '</pre></div>' +
+    '<div style="display:grid;gap:10px;align-content:start"><div class="card" style="padding:0;overflow:hidden"><div class="code-h"><span>Locals</span></div><table class="sheet" style="width:100%"><tbody id="dbL"></tbody></table></div><div><small style="color:var(--mut)">Immediate</small><div class="out" id="dbI"></div></div></div></div>';
+  const build = () => {
+    vals = root.querySelector('#dbV').value.split(/[;\s]+/).filter(Boolean).map(Number).filter(x => !isNaN(x)).slice(0, 8);
+    const s = { c: '—', s: 0, n: 0, f: 0 }; trace = [];
+    const push = l => trace.push({ l, st: { ...s } });
+    push(0); push(2);
+    vals.forEach((v, k) => { s.c = 'A' + (k + 1) + ' = ' + v; push(3); if (v > 0) { push(4); s.s += v; push(5); s.n++; push(6); } push(7); });
+    push(8); if (s.n > 0) s.f = s.s / s.n; push(9);
+    trace.push({ l: -1, st: { ...s } });
+    pos = 0; paint();
+  };
+  const paint = () => {
+    const t = trace[pos];
+    root.querySelectorAll('#dbC .ln').forEach(l => { l.classList.toggle('cur', +l.dataset.i === t.l); l.classList.toggle('bp', bps.has(+l.dataset.i)); });
+    const rows = [['c', t.st.c, 'Range'], ['s', t.st.s, 'Double'], ['n', t.st.n, 'Long'], ['СреднееПоложительных', String(t.st.f).replace('.', ','), 'Double']];
+    root.querySelector('#dbL').innerHTML = '<tr><th style="text-align:left">Выражение</th><th style="text-align:left">Значение</th><th style="text-align:left">Тип</th></tr>' + rows.map(r => '<tr><td style="text-align:left">' + r[0] + '</td><td style="text-align:left">' + esc(r[1]) + '</td><td style="text-align:left;color:var(--mut)">' + r[2] + '</td></tr>').join('');
+    root.querySelector('#dbI').textContent = t.l === -1 ? '? СреднееПоложительных(Range("A1:A5"))\n ' + String(t.st.f).replace('.', ',') : (pos === 0 ? 'Нажмите F8, чтобы начать' : 'Шаг ' + pos + ' из ' + (trace.length - 1));
+    if (t.l === -1) { stop(); confetti(24); }
+  };
+  const stop = () => { clearInterval(timer); timer = null; };
+  const step = () => { if (pos < trace.length - 1) { pos++; paint(); } };
+  root.querySelector('#dbStep').onclick = () => { stop(); step(); };
+  root.querySelector('#dbRun').onclick = () => { stop(); timer = setInterval(() => { step(); const l = trace[pos].l; if (bps.has(l) || l === -1) stop(); }, 260); };
+  root.querySelector('#dbReset').onclick = () => { stop(); build(); };
+  root.querySelector('#dbV').onchange = () => { stop(); build(); };
+  root.querySelector('#dbC').addEventListener('click', e => { const l = e.target.closest('.ln'); if (!l) return; const i = +l.dataset.i; bps.has(i) ? bps.delete(i) : bps.add(i); paint(); });
+  build();
+};
+
+/* 10. Data types */
+DEMOS.types = root => {
+  const T = [['Byte', 1, 0, 255], ['Boolean', 2], ['Integer', 2, -32768, 32767], ['Long', 4, -2147483648, 2147483647], ['Single', 4], ['Double', 8], ['Currency', 8, -922337203685477, 922337203685477], ['Date', 8], ['Object', 8], ['Variant', 16]];
+  root.innerHTML = '<div class="grid2"><div><label class="f" for="tyIn">Значение<input type="text" id="tyIn" value="1499,99"></label><div class="row" style="margin-top:8px">' + ['17', '40000', '3000000000', '1499,99', 'Привет', '01.09.2026', 'True'].map(x => '<button class="btn tyP" type="button">' + x + '</button>').join('') + '</div>' +
+    '<div class="card" style="margin-top:12px"><small style="color:var(--mut)">Лучший тип</small><div class="big-n" id="tyBest" style="font-size:40px">—</div><p id="tyWhy" style="margin:0"></p></div></div>' +
+    '<div><small style="color:var(--mut)">Размер в памяти, байт</small><div id="tyBars" style="display:grid;gap:5px;margin-top:6px"></div></div></div>' +
+    '<div class="card" style="margin-top:14px"><h4>Переполнение Integer</h4><div class="row"><span class="mono">Dim x As Integer: x =</span><span class="big-n mono" id="tyX" style="font-size:30px">30000</span><button class="btn" id="tyAdd" type="button">x = x + 1000</button><button class="btn" id="tyR" type="button">Сброс</button></div><p id="tyErr" class="note"></p></div>';
+  const fit = (v, t) => t[2] != null && v >= t[2] && v <= t[3];
+  const det = s => {
+    s = s.trim(); if (!s) return null;
+    if (/^(true|false|истина|ложь)$/i.test(s)) return ['Boolean', 2, 'Логическое значение True/False.'];
+    if (/^\d{1,2}\.\d{1,2}\.\d{4}$/.test(s)) return ['Date', 8, 'Дата хранится как число дней; в коде пишется #9/1/2026#.'];
+    const n = Number(s.replace(',', '.').replace(/\s/g, ''));
+    if (!isNaN(n) && /\d/.test(s)) {
+      if (Number.isInteger(n)) { const t = T.find(t => ['Byte', 'Integer', 'Long'].includes(t[0]) && fit(n, t)); return t ? [t[0], t[1], 'Самый компактный целый тип, в который помещается ' + s + '.'] : ['LongLong', 8, 'Не помещается в Long (±2,1 млрд). LongLong — только в 64-битном Office, иначе Double.']; }
+      const dec = (String(s).split(/[.,]/)[1] || '').length;
+      return dec <= 4 ? ['Currency', 8, 'Дробное число до 4 знаков — для денег берите Currency (без ошибок округления) или Double.'] : ['Double', 8, 'Дробное число с плавающей точкой.'];
+    }
+    return ['String', 10 + s.length, 'Текст: 10 байт + длина строки (' + s.length + ').'];
+  };
+  const upd = () => {
+    const r = det(root.querySelector('#tyIn').value);
+    const b = root.querySelector('#tyBest'); b.textContent = r ? r[0] : '—'; b.classList.remove('reveal'); void b.offsetWidth; b.classList.add('reveal');
+    root.querySelector('#tyWhy').textContent = r ? r[2] : 'Введите значение';
+    const list = T.map(t => [t[0], t[1]]); if (r && !list.find(x => x[0] === r[0])) list.push([r[0], r[1]]);
+    const mx = Math.max(...list.map(x => x[1]));
+    root.querySelector('#tyBars').innerHTML = list.map(([n, s]) => '<div style="display:grid;grid-template-columns:6.5em minmax(0,1fr) 2.5em;gap:8px;align-items:center;font-size:14px"><span class="mono" style="' + (r && n === r[0] ? 'font-weight:700;color:var(--g)' : '') + '">' + n + '</span><div style="height:14px;background:var(--pan2);border-radius:4px;overflow:hidden"><i style="display:block;height:100%;width:' + (s / mx * 100) + '%;background:' + (r && n === r[0] ? 'var(--g)' : 'var(--line)') + ';transition:width .5s"></i></div><span style="text-align:right;font-variant-numeric:tabular-nums">' + s + '</span></div>').join('');
+  };
+  let x = 30000;
+  root.querySelector('#tyAdd').onclick = () => { const e = root.querySelector('#tyErr'); if (x + 1000 > 32767) { e.innerHTML = '<b style="color:var(--bad)">Ошибка выполнения 6: Overflow.</b> Integer хранит максимум 32 767. Используйте Long.'; const c = root.querySelector('#tyX').parentElement.parentElement; c.style.animation = 'none'; void c.offsetWidth; c.style.animation = 'shake .4s'; return; } x += 1000; root.querySelector('#tyX').textContent = x; e.textContent = ''; };
+  root.querySelector('#tyR').onclick = () => { x = 30000; root.querySelector('#tyX').textContent = x; root.querySelector('#tyErr').textContent = ''; };
+  root.querySelectorAll('.tyP').forEach(b => b.onclick = () => { root.querySelector('#tyIn').value = b.textContent; upd(); });
+  root.querySelector('#tyIn').oninput = upd; upd();
+};
+}
+
+</script>
+<script>
+{
+const { esc, hl, sleep, confetti } = U;
+const flash = e => { e.classList.remove('reveal'); void e.offsetWidth; e.classList.add('reveal'); };
+
+/* 15. Scope and lifetime */
+DEMOS.scope = root => {
+  const v = { p: 0, m: 0, s: 0, d: null };
+  const chip = (id, name, kw) => '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-top:6px"><span class="mono" style="font-size:14px"><span class="k">' + kw + '</span> ' + name + '</span><b class="mono" id="' + id + '" style="font-size:18px">0</b></div>';
+  root.innerHTML = '<div class="grid2"><div><div id="scP" class="card" style="border:2px solid #2b7cd3;transition:box-shadow .3s"><small>Проект VBAProject</small>' + chip('scVP', 'вПроекте', 'Public') +
+    '<div id="scM" class="card" style="margin-top:10px;border:2px solid var(--g);background:var(--bg)"><small>Модуль mdlСчётчик</small>' + chip('scVM', 'вМодуле', 'Private') +
+    '<div id="scS" class="card" style="margin-top:10px;border:2px dashed var(--acc);transition:background .3s"><small>Sub Счётчик()</small>' + chip('scVD', 'обычная', 'Dim') + chip('scVS', 'статичная', 'Static') + '</div></div></div>' +
+    '<div class="row" style="margin-top:12px"><button class="btn p" id="scCall" type="button">▶ Вызвать Счётчик()</button><button class="btn" id="scEnd" type="button">Reset / End</button></div></div>' +
+    '<div><small style="color:var(--mut)">Immediate: обычная, статичная, вМодуле</small><div class="out" id="scI" style="min-height:180px"></div><div class="card" style="margin-top:10px"><h4>Что видно</h4><p id="scT" style="margin:0">Нажмите «Вызвать», чтобы запустить процедуру.</p></div></div></div>';
+  const $ = id => root.querySelector('#' + id);
+  const show = () => { $('scVP').textContent = v.p; $('scVM').textContent = v.m; $('scVS').textContent = v.s; $('scVD').textContent = v.d === null ? 'нет' : v.d; $('scVD').style.color = v.d === null ? 'var(--mut)' : ''; };
+  let log = [], n = 0, busy = false;
+  $('scCall').onclick = async () => {
+    if (busy) return; busy = true; n++;
+    const S = $('scS'); S.style.background = 'var(--acc-bg)';
+    v.d = 0; show(); await sleep(250);
+    v.d++; v.s++; v.m++; show(); [$('scVD'), $('scVS'), $('scVM')].forEach(flash);
+    log.push(' ' + v.d + '             ' + v.s + '             ' + v.m); $('scI').textContent = log.slice(-8).join('\n');
+    await sleep(500); v.d = null; S.style.background = ''; show();
+    $('scT').textContent = 'Вызов №' + n + ': «обычная» снова равна 1 и исчезает после End Sub, а «статичная» и «вМодуле» продолжают считать.';
+    busy = false;
+  };
+  $('scEnd').onclick = () => { v.p = v.m = v.s = 0; v.d = null; n = 0; log = []; $('scI').textContent = ''; show(); $('scT').textContent = 'End или кнопка Reset сбросили все переменные проекта — и Static, и модульные.'; flash($('scP')); };
+  show();
+};
+
+/* 16. Array in memory */
+DEMOS.array = root => {
+  let a = [12, 7, 25, 3, 18, 9], busy = false;
+  root.innerHTML = '<div id="arB" style="display:flex;flex-wrap:wrap;gap:6px;min-height:84px"></div><div class="row" style="margin:12px 0"><button class="btn" data-a="pres" type="button">ReDim Preserve +1</button><button class="btn" data-a="redim" type="button">ReDim без Preserve</button><button class="btn" data-a="rnd" type="button">Заполнить Rnd</button><button class="btn p" data-a="sum" type="button">Сумма</button><button class="btn p" data-a="max" type="button">Максимум</button><button class="btn p" data-a="sort" type="button">Сортировка пузырьком</button></div>' +
+    '<div class="grid2"><div class="code"><div class="code-h"><span>Код операции</span></div><pre id="arC"></pre></div><div class="card"><small style="color:var(--mut)">Результат</small><div class="big-n" id="arR" style="font-size:40px">—</div><p class="note" id="arN" style="margin:0"></p></div></div>';
+  const $ = id => root.querySelector('#' + id);
+  const draw = (hiA = -1, hiB = -1, cls = 'var(--hl)') => { $('arB').innerHTML = a.map((x, i) => '<div style="text-align:center"><div class="mono" style="width:54px;height:54px;display:grid;place-items:center;border:2px solid ' + (i === hiA || i === hiB ? 'var(--g)' : 'var(--line)') + ';border-radius:8px;font-size:18px;font-weight:600;background:' + (i === hiA || i === hiB ? cls : 'var(--cell)') + ';transition:all .2s">' + x + '</div><small class="mono" style="color:var(--mut)">a(' + (i + 1) + ')</small></div>').join(''); };
+  const code = s => $('arC').innerHTML = hl(s);
+  const res = (r, n) => { $('arR').textContent = r; $('arN').textContent = n; flash($('arR')); };
+  const act = {
+    async pres() { if (a.length >= 12) return res('12', 'Достаточно для демонстрации'); a.push(Math.floor(Math.random() * 30) + 1); draw(a.length - 1); code('ReDim Preserve a(1 To ' + a.length + ')\na(' + a.length + ') = ' + a[a.length - 1]); res('UBound = ' + a.length, 'Старые значения сохранились, добавлен новый элемент.'); },
+    async redim() { a = a.map(() => 0); draw(); code('ReDim a(1 To ' + a.length + ')   \' без Preserve'); res('Всё = 0', 'Без Preserve содержимое массива обнуляется.'); },
+    async rnd() { a = a.map(() => Math.floor(Math.random() * 30) + 1); draw(); code('Randomize\nFor i = 1 To UBound(a)\n    a(i) = Int(Rnd * 30) + 1\nNext i'); res('Готово', 'Массив заполнен случайными числами 1…30.'); },
+    async sum() { code('s = 0\nFor i = LBound(a) To UBound(a)\n    s = s + a(i)\nNext i'); let s = 0; for (let i = 0; i < a.length; i++) { s += a[i]; draw(i); res('s = ' + s, 'i = ' + (i + 1)); await sleep(280); } draw(); res('s = ' + s, 'Сумма ' + a.length + ' элементов. Среднее: ' + (s / a.length).toFixed(2).replace('.', ',')); },
+    async max() { code('m = a(1): idx = 1\nFor i = 2 To UBound(a)\n    If a(i) > m Then m = a(i): idx = i\nNext i'); let m = 0; for (let i = 1; i < a.length; i++) { if (a[i] > a[m]) m = i; draw(i, m); res('max = ' + a[m], 'Сравниваем a(' + (i + 1) + ') с текущим максимумом'); await sleep(300); } draw(m, -1, 'var(--ok-bg)'); res('max = ' + a[m], 'Индекс максимума: ' + (m + 1)); },
+    async sort() { code('For i = 1 To n - 1\n    For j = 1 To n - i\n        If a(j) > a(j + 1) Then\n            t = a(j): a(j) = a(j + 1): a(j + 1) = t\n        End If\n    Next j\nNext i'); let sw = 0; for (let i = 0; i < a.length - 1; i++) for (let j = 0; j < a.length - 1 - i; j++) { draw(j, j + 1); await sleep(170); if (a[j] > a[j + 1]) { [a[j], a[j + 1]] = [a[j + 1], a[j]]; sw++; draw(j, j + 1, 'var(--acc-bg)'); await sleep(170); } } draw(); res(sw + ' обменов', 'Массив отсортирован по возрастанию.'); confetti(20); }
+  };
+  root.addEventListener('click', async e => { const b = e.target.closest('[data-a]'); if (!b || busy) return; busy = true; root.querySelectorAll('[data-a]').forEach(x => x.disabled = true); await act[b.dataset.a](); root.querySelectorAll('[data-a]').forEach(x => x.disabled = false); busy = false; });
+  draw(); code('Dim a() As Long\nReDim a(1 To 6)\na(1) = 12: a(2) = 7: a(3) = 25\na(4) = 3: a(5) = 18: a(6) = 9');
+};
+
+/* 17. Expression stepper */
+DEMOS.expr = root => {
+  const P = [
+    { l: 'a', st: [['2 + 3 * 4 ^ 2 / 8', '4 ^ 2', 'Степень ^ выполняется первой'], ['2 + 3 * 16 / 8', '3 * 16', 'Умножение и деление — слева направо'], ['2 + 48 / 8', '48 / 8', 'Деление'], ['2 + 6', '2 + 6', 'Сложение — последним'], ['8']] },
+    { l: 'b', st: [['17 \\ 5 + 17 Mod 5', '17 \\ 5', 'Целочисленное деление \\ выше, чем Mod'], ['3 + 17 Mod 5', '17 Mod 5', 'Mod — остаток от деления: 17 = 5·3 + 2'], ['3 + 2', '3 + 2', 'Сложение'], ['5']] },
+    { l: 's', st: [['"Итого: " & 10 + 5', '10 + 5', 'Арифметика выполняется раньше склейки &'], ['"Итого: " & 15', '"Итого: " & 15', '& превращает число в текст и склеивает'], ['"Итого: 15"']] },
+    { l: 'ok', st: [['x > 5 And x < 10 Or x = 0', null, 'Подставляем значение x = 7'], ['7 > 5 And 7 < 10 Or 7 = 0', '7 > 5', 'Сравнения выполняются раньше логических операций'], ['True And 7 < 10 Or 7 = 0', '7 < 10', 'Второе сравнение'], ['True And True Or 7 = 0', '7 = 0', 'Здесь = — сравнение, а не присваивание'], ['True And True Or False', 'True And True', 'And выполняется раньше Or'], ['True Or False', 'True Or False', 'Or: достаточно одного True'], ['True']] },
+    { l: 'a', st: [['-2 ^ 2', '2 ^ 2', 'В VBA степень выше унарного минуса'], ['-4']] }];
+  let p = 0, k = 0, tm = null;
+  root.innerHTML = '<div class="row" style="margin-bottom:12px">' + P.map((x, i) => '<button class="btn exP" type="button" data-i="' + i + '">' + esc(x.l + ' = ' + x.st[0][0]) + '</button>').join('') + '</div>' +
+    '<div class="card" style="text-align:center;padding:28px 16px;background:var(--bg)"><div class="mono" id="exE" style="font-size:clamp(20px,3.4vw,34px);font-weight:600;overflow-wrap:anywhere"></div><p id="exN" style="margin:12px 0 0;color:var(--mut)"></p></div>' +
+    '<div class="row" style="margin-top:12px;justify-content:center"><button class="btn" id="exB" type="button">Сначала</button><button class="btn p" id="exS" type="button">Следующий шаг</button><button class="btn" id="exA" type="button">Автоматически</button><span class="chip" id="exK"></span></div>';
+  const $ = id => root.querySelector('#' + id);
+  const draw = () => {
+    const s = P[p].st[k], done = k === P[p].st.length - 1;
+    let h = esc(s[0]); if (s[1]) h = h.replace(esc(s[1]), '<mark style="background:var(--hl);color:inherit;border-radius:6px;padding:0 4px;box-shadow:0 0 0 2px var(--acc)">' + esc(s[1]) + '</mark>');
+    $('exE').innerHTML = '<span style="color:var(--mut)">' + P[p].l + ' = </span>' + h; flash($('exE'));
+    $('exN').textContent = done ? 'Готово: значение присвоено переменной ' + P[p].l : s[2];
+    $('exK').textContent = 'Шаг ' + k + ' из ' + (P[p].st.length - 1);
+    $('exS').disabled = done;
+    root.querySelectorAll('.exP').forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === p));
+    if (done) { clearInterval(tm); tm = null; }
+  };
+  root.addEventListener('click', e => { const b = e.target.closest('.exP'); if (!b) return; clearInterval(tm); tm = null; p = +b.dataset.i; k = 0; draw(); });
+  $('exS').onclick = () => { if (k < P[p].st.length - 1) { k++; draw(); } };
+  $('exB').onclick = () => { clearInterval(tm); tm = null; k = 0; draw(); };
+  $('exA').onclick = () => { clearInterval(tm); k = 0; draw(); tm = setInterval(() => { if (k < P[p].st.length - 1) { k++; draw(); } }, 1300); };
+  draw();
+};
+
+/* 18. Select Case */
+DEMOS.selectcase = (root, tp) => {
+  const C = [[90, 100, 2, '5', 'var(--g)'], [75, 89, 4, '4', '#2b7cd3'], [50, 74, 6, '3', '#d9a400'], [0, 49, 8, '2', 'var(--bad)']];
+  root.innerHTML = '<div class="grid2"><div><label class="f" for="scB">балл = <b id="scV" class="big-n" style="font-size:44px;color:var(--ink)">82</b><input type="range" id="scB" min="-10" max="110" value="82"></label>' +
+    '<div class="row">' + [100, 90, 89, 74, 49, 0, 105].map(x => '<button class="btn scQ" type="button">' + x + '</button>').join('') + '</div>' +
+    '<div class="card" style="margin-top:12px;text-align:center"><small style="color:var(--mut)">Оценка(балл)</small><div id="scG" style="font-size:clamp(26px,3.6vw,36px);font-weight:700"></div><p class="note" id="scC" style="margin:4px 0 0"></p></div></div>' +
+    '<div class="code"><div class="code-h"><span>mdlОценка (Код)</span></div><pre id="scCode">' + hl(tp.code.src) + '</pre></div></div>';
+  const $ = id => root.querySelector('#' + id);
+  const upd = () => {
+    const b = +$('scB').value; $('scV').textContent = b;
+    let i = C.findIndex(c => b >= c[0] && b <= c[1]), line = i < 0 ? 10 : C[i][2];
+    const lines = [...root.querySelectorAll('#scCode .ln')];
+    lines.forEach(l => { const n = +l.dataset.i; l.classList.toggle('cur', n === line || n === line + 1); l.style.opacity = n >= 2 && n <= 11 && n !== line && n !== line + 1 ? .45 : 1; });
+    const g = $('scG'); g.textContent = i < 0 ? 'Ошибка: балл вне 0..100' : C[i][3] + ' ' + ['(отлично)', '(хорошо)', '(удовлетворительно)', '(неудовлетворительно)'][i]; g.style.color = i < 0 ? 'var(--acc)' : C[i][4]; flash(g);
+    $('scC').textContent = 'Проверено условий Case: ' + (i < 0 ? 4 : i + 1) + (i < 0 ? ', сработал Case Else' : '');
+    if (b === 100) confetti(18);
+  };
+  $('scB').oninput = upd;
+  root.querySelectorAll('.scQ').forEach(q => q.onclick = () => { $('scB').value = q.textContent; upd(); });
+  upd();
+};
+
+/* 19. Loop scan with Exit For */
+DEMOS.loopscan = root => {
+  const N = ['Абдрахманов', 'Белова', 'Ветров', 'Галиева', 'Дмитриев', 'Ергалиев', 'Жукова', 'Иванов', 'Калиев', 'Лебедева', 'Мусин', 'Никитина', 'Омаров', 'Павлова', 'Рахимов', 'Смирнова'];
+  let ex = true, busy = false;
+  root.innerHTML = '<div class="row" style="margin-bottom:10px"><label class="f" for="lsT" style="display:flex;gap:6px;align-items:center">Искать <select id="lsT">' + N.map(n => '<option' + (n === 'Иванов' ? ' selected' : '') + '>' + n + '</option>').join('') + '<option>Петров</option></select></label><button class="btn" id="lsE" type="button" aria-pressed="true">Exit For включён</button><label class="f" for="lsSp" style="display:flex;gap:6px;align-items:center">Скорость<input type="range" id="lsSp" min="40" max="400" value="160" style="width:120px;direction:rtl"></label><button class="btn p" id="lsGo" type="button">▶ Запустить</button></div>' +
+    '<div class="grid2"><div class="scroll"><table class="sheet" style="width:100%"><tr><th></th><th>A</th></tr>' + N.map((n, i) => '<tr><th>' + (i + 2) + '</th><td data-r="' + i + '" style="text-align:left">' + n + '</td></tr>').join('') + '</table></div>' +
+    '<div><div class="code"><div class="code-h"><span>Цикл</span></div><pre id="lsC"></pre></div><div class="grid2" style="margin-top:12px"><div class="card"><small style="color:var(--mut)">Итераций</small><div class="big-n" id="lsN" style="font-size:40px">0</div></div><div class="card"><small style="color:var(--mut)">Прошлые запуски</small><div id="lsH" style="font-size:14px"></div></div></div><p id="lsM" style="font-weight:600;margin-top:10px"></p></div></div>';
+  const $ = id => root.querySelector('#' + id);
+  const code = () => $('lsC').innerHTML = hl('For i = 2 To ' + (N.length + 1) + '\n    If Cells(i, 1).Value = "' + $('lsT').value + '" Then\n        найдено = True\n' + (ex ? '        Exit For\n' : "        ' без Exit For цикл идёт дальше\n") + '    End If\nNext i');
+  const hist = [];
+  $('lsE').onclick = () => { ex = !ex; $('lsE').setAttribute('aria-pressed', ex); $('lsE').textContent = ex ? 'Exit For включён' : 'Exit For выключен'; code(); };
+  $('lsT').onchange = code;
+  $('lsGo').onclick = async () => {
+    if (busy) return; busy = true;
+    const cells = [...root.querySelectorAll('td[data-r]')], t = $('lsT').value; cells.forEach(c => c.className = '');
+    let it = 0, at = -1;
+    for (let i = 0; i < N.length; i++) {
+      it++; $('lsN').textContent = it; cells[i].classList.add('hit');
+      await new Promise(r => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : +$('lsSp').value));
+      cells[i].classList.remove('hit');
+      if (N[i] === t) { at = i; cells[i].classList.add('on', 'pop'); if (ex) break; }
+    }
+    $('lsM').textContent = at < 0 ? 'Не найден: пройдены все ' + N.length + ' строк' : 'Найден в строке ' + (at + 2) + (ex ? '. Exit For сэкономил ' + (N.length - it) + ' итераций' : '. Цикл всё равно дошёл до конца');
+    hist.unshift((ex ? 'с Exit For: ' : 'без Exit: ') + it); $('lsH').innerHTML = hist.slice(0, 4).map(h => '<div>' + h + '</div>').join('');
+    busy = false;
+  };
+  code();
+};
+}
+
+</script>
+<script>
+{
+const { esc, hl, sleep, confetti } = U;
+const flash = e => { e.classList.remove('reveal'); void e.offsetWidth; e.classList.add('reveal'); };
+
+/* 20. Flowchart of factorial */
+DEMOS.flow = (root, tp) => {
+  const B = [
+    { t: 'Начало', x: 160, y: 30, k: 'o', ln: 0 }, { t: 'Ввод n', x: 160, y: 95, k: 'p', ln: 0 }, { t: 'f = 1, i = 1', x: 160, y: 160, k: 'r', ln: 2 },
+    { t: 'i <= n ?', x: 160, y: 240, k: 'd', ln: 4 }, { t: 'f = f * i', x: 160, y: 325, k: 'r', ln: 5 }, { t: 'i = i + 1', x: 160, y: 390, k: 'r', ln: 6 },
+    { t: 'Вывод f', x: 330, y: 440, k: 'p', ln: 8 }, { t: 'Конец', x: 330, y: 500, k: 'o', ln: 9 }];
+  const shape = b => {
+    const { x, y } = b;
+    if (b.k === 'o') return '<rect x="' + (x - 60) + '" y="' + (y - 18) + '" width="120" height="36" rx="18"/>';
+    if (b.k === 'p') return '<polygon points="' + [[x - 62, y + 20], [x - 48, y - 20], [x + 62, y - 20], [x + 48, y + 20]].join(' ') + '"/>';
+    if (b.k === 'd') return '<polygon points="' + [[x, y - 36], [x + 78, y], [x, y + 36], [x - 78, y]].join(' ') + '"/>';
+    return '<rect x="' + (x - 70) + '" y="' + (y - 20) + '" width="140" height="40" rx="4"/>';
+  };
+  const arrows = ['M160 48V75', 'M160 115V140', 'M160 180V204', 'M160 276V305', 'M160 345V370', 'M160 410V455H40V240H82', 'M238 240H330V420', 'M330 460V482'];
+  root.innerHTML = '<div class="grid2"><div style="max-width:420px;width:100%;margin:0 auto"><svg viewBox="0 0 400 530" style="width:100%;height:auto;display:block" role="img" aria-label="Блок-схема вычисления факториала"><defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker></defs>' +
+    arrows.map(d => '<path d="' + d + '" fill="none" stroke="var(--mut)" stroke-width="2" marker-end="url(#fa)"/>').join('') +
+    '<text x="172" y="294" font-size="14" fill="var(--g)" font-weight="600">да</text><text x="250" y="232" font-size="14" fill="var(--bad)" font-weight="600">нет</text>' +
+    B.map((b, i) => '<g class="fb" data-i="' + i + '" style="fill:var(--pan);stroke:var(--g);stroke-width:2;transition:fill .25s">' + shape(b) + '</g><text x="' + b.x + '" y="' + (b.y + 5) + '" text-anchor="middle" font-size="15" font-family="JetBrains Mono,monospace" fill="var(--ink)" style="pointer-events:none">' + esc(b.t) + '</text>').join('') +
+    '<circle id="flT" r="9" cx="0" cy="0" fill="var(--acc)" stroke="var(--bg)" stroke-width="3" style="transition:transform .45s cubic-bezier(.2,.8,.2,1)"/></svg></div>' +
+    '<div><div class="row"><label class="f" for="flN" style="display:flex;gap:6px;align-items:center">n =<input type="number" id="flN" min="1" max="10" value="5" style="width:80px"></label><button class="btn p" id="flS" type="button">Шаг</button><button class="btn" id="flA" type="button">Авто</button><button class="btn" id="flR" type="button">Сброс</button></div>' +
+    '<div class="grid3" style="margin:12px 0"><div class="card"><small>n</small><div class="big-n mono" id="flVn" style="font-size:30px">—</div></div><div class="card"><small>i</small><div class="big-n mono" id="flVi" style="font-size:30px">—</div></div><div class="card"><small>f</small><div class="big-n mono" id="flVf" style="font-size:30px">—</div></div></div>' +
+    '<p id="flM" style="font-weight:600"></p><div class="code"><div class="code-h"><span>Тот же алгоритм в VBA</span></div><pre id="flC">' + hl(tp.code.src) + '</pre></div></div></div>';
+  const $ = id => root.querySelector('#' + id);
+  let tr = [], k = 0, tm = null;
+  const build = () => {
+    const n = Math.max(1, Math.min(10, Math.round(+$('flN').value || 1))); $('flN').value = n;
+    const s = { n: '—', i: '—', f: '—' }; tr = [];
+    const p = (b, m) => tr.push({ b, m, s: { ...s } });
+    p(0, 'Начало алгоритма'); s.n = n; p(1, 'Ввели n = ' + n); s.f = 1; s.i = 1; p(2, 'Начальные значения: f = 1, i = 1');
+    for (let i = 1; i <= n; i++) { p(3, 'Проверка: ' + i + ' <= ' + n + ' → да'); s.f *= i; p(4, 'f = ' + (s.f / i) + ' * ' + i + ' = ' + s.f); s.i = i + 1; p(5, 'i = ' + s.i); }
+    p(3, 'Проверка: ' + (n + 1) + ' <= ' + n + ' → нет, выходим из цикла'); p(6, 'Результат: ' + n + '! = ' + s.f); p(7, 'Конец');
+    k = 0; draw();
+  };
+  const draw = () => {
+    const t = tr[k], b = B[t.b];
+    $('flT').style.transform = 'translate(' + (b.x - 84 + (b.k === 'd' ? -10 : 0)) + 'px,' + b.y + 'px)';
+    root.querySelectorAll('.fb').forEach(g => g.style.fill = +g.dataset.i === t.b ? 'var(--hl)' : 'var(--pan)');
+    ['n', 'i', 'f'].forEach(v => { const e = $('flV' + v); if (e.textContent != t.s[v]) { e.textContent = t.s[v]; flash(e); } });
+    $('flM').textContent = t.m;
+    root.querySelectorAll('#flC .ln').forEach(l => l.classList.toggle('cur', +l.dataset.i === b.ln || (t.b === 2 && +l.dataset.i === 3)));
+    $('flS').disabled = k === tr.length - 1;
+    if (k === tr.length - 1) { clearInterval(tm); tm = null; confetti(20); }
+  };
+  $('flS').onclick = () => { if (k < tr.length - 1) { k++; draw(); } };
+  $('flA').onclick = () => { clearInterval(tm); if (k === tr.length - 1) build(); tm = setInterval(() => { if (k < tr.length - 1) { k++; draw(); } }, 650); };
+  $('flR').onclick = () => { clearInterval(tm); tm = null; build(); };
+  $('flN').onchange = () => { clearInterval(tm); tm = null; build(); };
+  build();
+};
+
+/* 21. Will it end? */
+DEMOS.loopquiz = root => {
+  const Q = [
+    ['i = 1\nDo While i <= 10\n    s = s + i\n    i = i + 1\nLoop', true, 'Завершится: i растёт и на 11 условие станет ложным. 10 итераций.'],
+    ['i = 1\nDo While i <= 10\n    s = s + i\nLoop', false, 'Зависнет: i не меняется в теле, условие всегда истинно.'],
+    ['For i = 10 To 1\n    Debug.Print i\nNext i', true, 'Завершится сразу, не выполнив ни одной итерации: для счёта вниз нужен Step -1.'],
+    ['i = 10\nDo Until i = 0\n    i = i - 3\nLoop', false, 'Зависнет: 10, 7, 4, 1, −2… — i перепрыгнет 0. Надёжнее условие i <= 0.'],
+    ['r = 2\nDo Until Cells(r, 1).Value = ""\n    r = r + 1\nLoop', true, 'Завершится: r растёт и дойдёт до первой пустой ячейки столбца A.'],
+    ['For i = 1 To 5\n    i = i - 1\nNext i', false, 'Зависнет: тело уменьшает i на 1, а Next увеличивает на 1 — счётчик стоит на месте. Не меняйте счётчик For внутри цикла.']];
+  let k = 0, sc = 0, ans = false;
+  root.innerHTML = '<div class="grid2"><div><div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="chip g" id="lqK"></span><span class="chip" id="lqS"></span></div><div class="code"><div class="code-h"><span>Фрагмент</span></div><pre id="lqC" style="min-height:150px"></pre></div></div>' +
+    '<div><div class="row"><button class="btn p" id="lqY" type="button">✓ Завершится</button><button class="btn" id="lqN" type="button" style="border-color:var(--bad);color:var(--bad)">∞ Зависнет</button></div><div id="lqF" style="margin-top:12px"></div><button class="btn" id="lqX" type="button" style="margin-top:12px" hidden>Следующий фрагмент →</button></div></div>';
+  const $ = id => root.querySelector('#' + id);
+  const draw = () => {
+    ans = false; $('lqF').innerHTML = ''; $('lqX').hidden = true; $('lqY').disabled = $('lqN').disabled = false;
+    if (k >= Q.length) { $('lqC').innerHTML = hl("' Игра окончена"); $('lqF').innerHTML = '<div class="card reveal"><h4>Результат: ' + sc + ' из ' + Q.length + '</h4><p style="margin:0">' + (sc >= 5 ? 'Отлично — бесконечные циклы вам не страшны.' : 'Перечитайте требования к циклам слева и попробуйте ещё раз.') + '</p></div>'; $('lqX').hidden = false; $('lqX').textContent = 'Сыграть ещё раз'; $('lqY').disabled = $('lqN').disabled = true; if (sc >= 5) confetti(); return; }
+    $('lqK').textContent = 'Фрагмент ' + (k + 1) + ' из ' + Q.length; $('lqS').textContent = 'Очки: ' + sc;
+    $('lqC').innerHTML = hl(Q[k][0]); flash($('lqC'));
+  };
+  const pick = y => {
+    if (ans) return; ans = true; const ok = y === Q[k][1]; if (ok) sc++;
+    $('lqS').textContent = 'Очки: ' + sc; $('lqY').disabled = $('lqN').disabled = true;
+    $('lqF').innerHTML = '<div class="card reveal" style="border-color:' + (ok ? 'var(--ok)' : 'var(--bad)') + ';background:' + (ok ? 'var(--ok-bg)' : 'var(--bad-bg)') + '"><h4 style="color:' + (ok ? 'var(--ok)' : 'var(--bad)') + '">' + (ok ? 'Верно!' : 'Неверно') + '</h4><p style="margin:0">' + esc(Q[k][2]) + '</p></div>';
+    $('lqX').hidden = false; $('lqX').textContent = 'Следующий фрагмент →';
+  };
+  $('lqY').onclick = () => pick(true); $('lqN').onclick = () => pick(false);
+  $('lqX').onclick = () => { if (k >= Q.length) { k = 0; sc = 0; } else k++; draw(); };
+  draw();
+};
+}
+
+</script>
+<script>
+{
+const { esc, hl, sleep, confetti, col } = U;
+const flash = e => { e.classList.remove('reveal'); void e.offsetWidth; e.classList.add('reveal'); };
+const winCss = 'border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--cell);box-shadow:0 8px 24px rgba(0,0,0,.08)';
+const logBox = (id, title) => '<div class="code"><div class="code-h"><span>' + title + '</span></div><pre id="' + id + '" style="min-height:120px"></pre></div>';
+const mkLog = (el, max = 7) => { const L = []; return s => { L.push(s); el.innerHTML = hl(L.slice(-max).join('\n')); }; };
+
+/* 22. Application control panel */
+DEMOS.appctl = root => {
+  root.innerHTML = '<div class="grid2"><div><div style="' + winCss + '"><div style="background:#107c41;color:#fff;padding:8px 12px;font-size:14px;display:flex;justify-content:space-between;gap:8px"><span id="apCap" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Книга1 - Excel</span><span style="flex:none">— ▢ ✕</span></div>' +
+    '<div style="position:relative"><div class="scroll" style="padding:6px"><table class="sheet" id="apG" style="width:100%"><tr><th></th>' + [0, 1, 2, 3].map(c => '<th>' + col(c) + '</th>').join('') + '</tr>' + [0, 1, 2, 3, 4].map(r => '<tr><th>' + (r + 1) + '</th>' + [0, 1, 2, 3].map(c => '<td data-r="' + r + '" data-c="' + c + '"></td>').join('') + '</tr>').join('') + '</table></div>' +
+    '<div id="apDlg" hidden style="position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.25)"><div class="card reveal" style="background:var(--bg);max-width:280px;box-shadow:0 10px 30px rgba(0,0,0,.25)"><h4>Microsoft Excel</h4><p style="font-size:14px">Этот лист будет удалён без возможности восстановления. Удалить?</p><div class="row"><button class="btn p" id="apDY" type="button">Удалить</button><button class="btn" id="apDN" type="button">Отмена</button></div></div></div></div>' +
+    '<div id="apTabs" style="display:flex;gap:2px;padding:0 8px;background:var(--pan);border-top:1px solid var(--line);font-size:13px"></div>' +
+    '<div id="apSt" style="background:#107c41;color:#fff;font-size:13px;padding:4px 12px">Готово</div></div><p class="note" id="apT"></p></div>' +
+    '<div style="display:grid;gap:10px;align-content:start"><label class="f" for="apC">Application.Caption<input type="text" id="apC" value="Отчёт по продажам"></label>' +
+    '<label class="f" for="apS">Application.StatusBar<div class="row"><input type="text" id="apS" value="Идёт обработка..." style="flex:1"><button class="btn" id="apSF" type="button">= False</button></div></label>' +
+    '<div class="row"><button class="btn" id="apSU" type="button" aria-pressed="true">ScreenUpdating = True</button><button class="btn p" id="apFill" type="button">Заполнить 20 ячеек</button></div>' +
+    '<div class="row"><button class="btn" id="apDA" type="button" aria-pressed="true">DisplayAlerts = True</button><button class="btn" id="apDel" type="button">Удалить лист</button></div>' +
+    '<div class="row"><button class="btn" id="apCalc" type="button" aria-pressed="true">Calculation = Automatic</button><label class="f" for="apA1" style="display:flex;gap:6px;align-items:center">A1 =<input type="number" id="apA1" value="10" style="width:90px"></label><button class="btn" id="apF9" type="button">F9</button></div>' +
+    logBox('apL', 'Выполненные команды') + '</div></div>';
+  const $ = id => root.querySelector('#' + id), log = mkLog($('apL'));
+  let su = true, da = true, auto = true, sheets = ['Лист1', 'Лист2', 'Лист3'], a1 = 10, busy = false;
+  const cell = (r, c) => root.querySelector('#apG td[data-r="' + r + '"][data-c="' + c + '"]');
+  const tabs = () => $('apTabs').innerHTML = sheets.map((s, i) => '<span style="padding:5px 12px;' + (i === 0 ? 'background:var(--cell);color:var(--g);font-weight:600;border-bottom:2px solid var(--g)' : '') + '">' + esc(s) + '</span>').join('');
+  const calc = () => { cell(0, 0).textContent = a1; cell(0, 1).textContent = a1 * 2; flash(cell(0, 1)); };
+  const tog = (b, on, t, f) => { b.setAttribute('aria-pressed', on); b.textContent = on ? t : f; };
+  $('apC').oninput = e => { $('apCap').textContent = e.target.value || 'Книга1 - Excel'; };
+  $('apC').onchange = e => log('Application.Caption = "' + e.target.value + '"');
+  $('apS').oninput = e => { $('apSt').textContent = e.target.value; };
+  $('apS').onchange = e => log('Application.StatusBar = "' + e.target.value + '"');
+  $('apSF').onclick = () => { $('apSt').textContent = 'Готово'; log('Application.StatusBar = False'); };
+  $('apSU').onclick = () => { su = !su; tog($('apSU'), su, 'ScreenUpdating = True', 'ScreenUpdating = False'); log('Application.ScreenUpdating = ' + (su ? 'True' : 'False')); };
+  $('apDA').onclick = () => { da = !da; tog($('apDA'), da, 'DisplayAlerts = True', 'DisplayAlerts = False'); log('Application.DisplayAlerts = ' + (da ? 'True' : 'False')); };
+  $('apCalc').onclick = () => { auto = !auto; tog($('apCalc'), auto, 'Calculation = Automatic', 'Calculation = Manual'); log('Application.Calculation = xlCalculation' + (auto ? 'Automatic' : 'Manual')); if (auto) calc(); };
+  $('apA1').oninput = e => { a1 = +e.target.value || 0; cell(0, 0).textContent = a1; if (auto) calc(); else $('apT').textContent = 'Ручной пересчёт: B1 = A1*2 не обновится до F9.'; };
+  $('apF9').onclick = () => { calc(); log('Application.Calculate'); $('apT').textContent = 'Пересчитано по F9.'; };
+  $('apFill').onclick = async () => {
+    if (busy) return; busy = true; log('For i = 1 To 20: Cells(...) = i: Next');
+    const t0 = performance.now(), list = [];
+    for (let r = 1; r < 5; r++) for (let c = 0; c < 4; c++) list.push(cell(r, c));
+    list.forEach(c => c.textContent = '');
+    for (const [i, c] of list.entries()) { if (su) { c.textContent = i + 1; c.classList.add('hit'); await sleep(110); c.classList.remove('hit'); } else await sleep(12); }
+    if (!su) list.forEach((c, i) => { c.textContent = i + 1; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); });
+    $('apT').textContent = 'Время: ' + Math.round(performance.now() - t0) + ' мс. ' + (su ? 'Экран перерисовывался после каждой ячейки.' : 'Без перерисовки результат появился сразу и быстрее.');
+    busy = false;
+  };
+  const del = () => { if (sheets.length < 2) { $('apT').textContent = 'Ошибка: в книге должен остаться хотя бы один лист.'; return; } sheets.shift(); tabs(); log('ActiveSheet.Delete'); $('apT').textContent = da ? 'Лист удалён после подтверждения.' : 'Лист удалён молча — DisplayAlerts = False.'; };
+  $('apDel').onclick = () => { if (da) $('apDlg').hidden = false; else del(); };
+  $('apDY').onclick = () => { $('apDlg').hidden = true; del(); };
+  $('apDN').onclick = () => { $('apDlg').hidden = true; $('apT').textContent = 'Удаление отменено пользователем.'; };
+  tabs(); calc(); $('apCap').textContent = $('apC').value; $('apSt').textContent = $('apS').value;
+};
+
+/* 23. Worksheet tabs */
+DEMOS.sheets = root => {
+  const COL = [null, '#107c41', '#2b7cd3', '#d83b01', '#d9a400', '#7a4fd0'];
+  let S = [{ n: 'Данные', c: 0, h: false }, { n: 'Расчёт', c: 1, h: false }, { n: 'Черновик', c: 0, h: false }], act = 0, num = 4;
+  root.innerHTML = '<div style="' + winCss + '"><div style="background:#107c41;color:#fff;padding:8px 12px;font-size:14px">Книга1 - Excel</div><div style="height:120px;display:grid;place-items:center;color:var(--mut)" id="shBody"></div>' +
+    '<div id="shTabs" style="display:flex;flex-wrap:wrap;gap:2px;align-items:flex-end;padding:0 8px;background:var(--pan);border-top:1px solid var(--line);min-height:40px"></div></div>' +
+    '<div class="row" style="margin:12px 0"><button class="btn p" data-a="add" type="button">+ Add</button><button class="btn" data-a="copy" type="button">Copy</button><button class="btn" data-a="del" type="button">Delete</button><button class="btn" data-a="left" type="button">← Move</button><button class="btn" data-a="right" type="button">Move →</button><button class="btn" data-a="color" type="button">Tab.Color</button><button class="btn" data-a="hide" type="button">Скрыть</button><button class="btn" data-a="show" type="button">Показать все</button></div>' +
+    '<div class="grid2"><label class="f" for="shN">Новое имя активного листа<div class="row"><input type="text" id="shN" value="Отчёт" style="flex:1"><button class="btn" data-a="ren" type="button">.Name =</button></div></label>' + logBox('shL', 'Код') + '</div><p class="note" id="shM"></p>';
+  const $ = id => root.querySelector('#' + id), log = mkLog($('shL'), 6);
+  const vis = () => S.filter(s => !s.h);
+  const ref = s => 'Worksheets("' + s.n + '")';
+  const draw = (pop = -1) => {
+    $('shTabs').innerHTML = S.map((s, i) => s.h ? '' : '<button type="button" class="shT" data-i="' + i + '" style="border:0;border-radius:6px 6px 0 0;padding:8px 14px;min-height:38px;font-size:14px;background:' + (i === act ? 'var(--cell)' : 'transparent') + ';font-weight:' + (i === act ? 700 : 400) + ';color:' + (i === act ? 'var(--g)' : 'var(--ink)') + ';box-shadow:inset 0 -4px 0 ' + (COL[s.c] || (i === act ? 'var(--g)' : 'transparent')) + (i === pop ? ';animation:pop .5s' : '') + '">' + esc(s.n) + '</button>').join('');
+    $('shBody').innerHTML = '<span><b style="color:var(--ink)">' + esc(S[act].n) + '</b> — активный лист · Worksheets.Count = ' + S.length + (S.some(s => s.h) ? ' · скрытых: ' + S.filter(s => s.h).length : '') + '</span>';
+  };
+  const msg = t => $('shM').textContent = t;
+  const A = {
+    add() { const s = { n: 'Лист' + num++, c: 0, h: false }; S.push(s); act = S.length - 1; log('Worksheets.Add After:=Worksheets(Worksheets.Count)'); draw(act); msg('Новый лист добавлен в конец.'); },
+    copy() { const o = S[act]; let n = o.n + ' (2)', k = 2; while (S.some(s => s.n === n)) n = o.n + ' (' + ++k + ')'; S.splice(act + 1, 0, { n, c: o.c, h: false }); log(ref(o) + '.Copy After:=' + ref(o)); act++; draw(act); msg('Копия получила имя «' + n + '».'); },
+    del() { if (vis().length < 2) return msg('Ошибка 1004: в книге должен остаться хотя бы один видимый лист.'); log('Application.DisplayAlerts = False\n' + ref(S[act]) + '.Delete\nApplication.DisplayAlerts = True'); S.splice(act, 1); act = S.findIndex(s => !s.h); draw(); msg('Лист удалён.'); },
+    left() { if (act === 0) return msg('Лист уже первый.'); log(ref(S[act]) + '.Move Before:=' + ref(S[act - 1])); [S[act - 1], S[act]] = [S[act], S[act - 1]]; act--; draw(act); },
+    right() { if (act === S.length - 1) return msg('Лист уже последний.'); log(ref(S[act]) + '.Move After:=' + ref(S[act + 1])); [S[act + 1], S[act]] = [S[act], S[act + 1]]; act++; draw(act); },
+    color() { const s = S[act]; s.c = (s.c + 1) % COL.length; log(ref(s) + '.Tab.Color = ' + (COL[s.c] ? 'RGB(' + COL[s.c].match(/\w\w/g).map(h => parseInt(h, 16)).join(', ') + ')' : 'xlColorIndexNone')); draw(act); },
+    hide() { if (vis().length < 2) return msg('Нельзя скрыть единственный видимый лист.'); const s = S[act]; s.h = true; log(ref(s) + '.Visible = xlSheetHidden'); act = S.findIndex(x => !x.h); draw(); msg('«' + s.n + '» скрыт, но остаётся в Worksheets.'); },
+    show() { const h = S.filter(s => s.h); if (!h.length) return msg('Скрытых листов нет.'); h.forEach(s => { s.h = false; log(ref(s) + '.Visible = xlSheetVisible'); }); draw(); msg('Все листы снова видны.'); },
+    ren() { const n = $('shN').value.trim(); if (!n) return msg('Имя не может быть пустым.'); if (/[\\\/\?\*\[\]:]/.test(n) || n.length > 31) return msg('Ошибка 1004: имя до 31 символа и без \\ / ? * [ ] :'); if (S.some((s, i) => i !== act && s.n.toLowerCase() === n.toLowerCase())) return msg('Ошибка 1004: лист с таким именем уже есть.'); log(ref(S[act]) + '.Name = "' + n + '"'); S[act].n = n; draw(act); msg('Лист переименован.'); }
+  };
+  root.addEventListener('click', e => { const t = e.target.closest('.shT'); if (t) { act = +t.dataset.i; log(ref(S[act]) + '.Activate'); draw(); return; } const b = e.target.closest('[data-a]'); if (b) A[b.dataset.a](); });
+  draw(); log("' Нажимайте кнопки — здесь появится код");
+};
+
+/* 24. Range explorer */
+DEMOS.range = root => {
+  const R = 10, Cn = 8;
+  const base = [['Товар', 'Кол-во', 'Цена', 'Сумма'], ['Ручка', 12, 150, 1800], ['Тетрадь', 30, 220, 6600], ['Флешка', 4, 3500, 14000], ['Маркер', 10, 400, 4000], ['Папка', 15, 300, 4500]];
+  let G;
+  const reset = () => { G = Array.from({ length: R }, (_, r) => Array.from({ length: Cn }, (_, c) => base[r] && base[r][c] != null ? base[r][c] : '')); };
+  const P = ['Range("A1:C3")', 'Cells(3, 2)', 'Range("B2").Resize(2, 3)', 'Range("A1").Offset(2, 1)', 'Range("A1").CurrentRegion', 'Cells(Rows.Count, 1).End(xlUp)', 'Range(Cells(2, 1), Cells(4, 3))', 'Range("A1").End(xlToRight).Offset(0, 1)'];
+  root.innerHTML = '<div class="row" style="margin-bottom:8px"><input type="text" id="rgI" class="mono" value="Range(&quot;B2&quot;).Resize(2, 3)" aria-label="Выражение VBA" style="flex:1 1 260px;font-family:JetBrains Mono,monospace"><button class="btn p" id="rgGo" type="button">Выделить</button></div>' +
+    '<div class="row" style="margin-bottom:12px">' + P.map(p => '<button class="btn rgP mono" type="button" style="font-size:13px;font-weight:500">' + esc(p) + '</button>').join('') + '</div>' +
+    '<div class="grid2"><div id="rgS"></div><div><div class="card"><small style="color:var(--mut)">.Address</small><div class="big-n mono" id="rgA" style="font-size:clamp(26px,3.4vw,38px)">—</div><p id="rgM" style="margin:6px 0 0"></p></div>' +
+    '<div class="row" style="margin-top:12px"><button class="btn" id="rgF" type="button">.Interior.Color = зелёный</button><button class="btn" id="rgB" type="button">.Font.Bold = True</button><button class="btn" id="rgX" type="button">.ClearContents</button><button class="btn" id="rgR" type="button">Сброс</button></div><p class="note">Пример таблицы для демонстрации; Rows.Count на настоящем листе — 1 048 576.</p></div></div>';
+  const $ = id => root.querySelector('#' + id);
+  let sel = null; const fill = new Set(), bold = new Set();
+  const draw = () => {
+    $('rgS').innerHTML = U.sheet(R, Cn, (r, c) => G[r][c] === '' ? '' : (typeof G[r][c] === 'number' ? G[r][c].toLocaleString('ru-RU') : G[r][c]));
+    root.querySelectorAll('#rgS td').forEach(t => { const k = t.dataset.r + ',' + t.dataset.c; if (fill.has(k)) t.style.background = 'var(--ok-bg)'; if (bold.has(k)) t.style.fontWeight = 700; if (typeof G[+t.dataset.r][+t.dataset.c] === 'string') t.style.textAlign = 'left'; });
+    if (sel) mark(false);
+  };
+  const filled = (r, c) => r >= 0 && c >= 0 && r < R && c < Cn && G[r][c] !== '';
+  const addr = (r, c) => '$' + col(c) + '$' + (r + 1);
+  const parseA = s => { const m = /^\$?([A-Z]{1,3})\$?(\d+)$/i.exec(s.trim()); if (!m) throw 'Неверный адрес: ' + s; let c = 0; for (const ch of m[1].toUpperCase()) c = c * 26 + ch.charCodeAt(0) - 64; return [+m[2] - 1, c - 1]; };
+  const num = s => { s = s.trim(); if (/^Rows\.Count$/i.test(s)) return 1048576; if (/^Columns\.Count$/i.test(s)) return 16384; if (!/^-?\d+$/.test(s)) throw 'Ожидалось число: ' + s; return +s; };
+  const end = ([r, c], d) => {
+    const dr = { xlup: -1, xldown: 1 }[d] || 0, dc = { xltoleft: -1, xltoright: 1 }[d] || 0;
+    if (!dr && !dc) throw 'Неизвестное направление End: ' + d;
+    if (filled(r, c) && filled(r + dr, c + dc)) { let rr = r, cc = c; while (filled(rr + dr, cc + dc)) { rr += dr; cc += dc; } return [rr, cc]; }
+    let rr = r + dr, cc = c + dc;
+    for (;;) {
+      if (rr < 0) return [0, cc]; if (cc < 0) return [rr, 0];
+      if (dr > 0 && rr >= R) return [1048575, cc]; if (dc > 0 && cc >= Cn) return [rr, 16383];
+      if (dr < 0 && rr >= R) rr = R - 1; if (dc < 0 && cc >= Cn) cc = Cn - 1;
+      if (filled(rr, cc)) return [rr, cc];
+      rr += dr; cc += dc;
+    }
+  };
+  const evalX = x => {
+    let s = x.replace(/\s+/g, ' ').trim(), rg, m;
+    if ((m = /^Range\(\s*Cells\(([^)]*)\)\s*,\s*Cells\(([^)]*)\)\s*\)/i.exec(s))) { const a = m[1].split(','), b = m[2].split(','); rg = [num(a[0]) - 1, num(a[1]) - 1, num(b[0]) - 1, num(b[1]) - 1]; }
+    else if ((m = /^Range\(\s*"([^"]+)"\s*\)/i.exec(s))) { const p = m[1].split(':'), a = parseA(p[0]), b = parseA(p[1] || p[0]); rg = [a[0], a[1], b[0], b[1]]; }
+    else if ((m = /^Cells\(([^,()]+),([^()]+)\)/i.exec(s))) { const r = num(m[1]) - 1, c = num(m[2]) - 1; rg = [r, c, r, c]; }
+    else throw 'Начните с Range("…") или Cells(строка, столбец)';
+    s = s.slice(m[0].length);
+    while (s.length) {
+      if ((m = /^\.Offset\(([^,]+),([^)]+)\)/i.exec(s))) { const a = num(m[1]), b = num(m[2]); rg = [rg[0] + a, rg[1] + b, rg[2] + a, rg[3] + b]; }
+      else if ((m = /^\.Resize\(([^,]+),([^)]+)\)/i.exec(s))) { rg = [rg[0], rg[1], rg[0] + num(m[1]) - 1, rg[1] + num(m[2]) - 1]; }
+      else if ((m = /^\.CurrentRegion/i.exec(s))) { let [r1, c1, r2, c2] = [rg[0], rg[1], rg[0], rg[1]], g = true; while (g) { g = false; for (let c = c1 - 1; c <= c2 + 1; c++) { if (filled(r1 - 1, c)) { r1--; g = true; break; } if (filled(r2 + 1, c)) { r2++; g = true; break; } } for (let r = r1 - 1; r <= r2 + 1; r++) { if (filled(r, c1 - 1)) { c1--; g = true; break; } if (filled(r, c2 + 1)) { c2++; g = true; break; } } } rg = [r1, c1, r2, c2]; }
+      else if ((m = /^\.End\((xl\w+)\)/i.exec(s))) { const e = end([rg[0], rg[1]], m[1].toLowerCase()); rg = [e[0], e[1], e[0], e[1]]; }
+      else throw 'Не понимаю: ' + s;
+      s = s.slice(m[0].length);
+    }
+    if (rg[0] < 0 || rg[1] < 0 || rg[2] < rg[0] || rg[3] < rg[1]) throw 'Ошибка 1004: диапазон выходит за пределы листа';
+    return rg;
+  };
+  const mark = async (anim = true) => {
+    root.querySelectorAll('#rgS td').forEach(t => t.classList.remove('on', 'pop'));
+    const [r1, c1, r2, c2] = sel;
+    for (let r = r1; r <= Math.min(r2, R - 1); r++) for (let c = c1; c <= Math.min(c2, Cn - 1); c++) { const t = root.querySelector('#rgS td[data-r="' + r + '"][data-c="' + c + '"]'); t.classList.add('on'); if (anim) { t.classList.add('pop'); await sleep(35); } }
+  };
+  const go = () => {
+    try {
+      sel = evalX($('rgI').value);
+      const [r1, c1, r2, c2] = sel, n = (r2 - r1 + 1) * (c2 - c1 + 1);
+      $('rgA').textContent = r1 === r2 && c1 === c2 ? addr(r1, c1) : addr(r1, c1) + ':' + addr(r2, c2); flash($('rgA'));
+      $('rgM').textContent = 'Ячеек: ' + n.toLocaleString('ru-RU') + (r2 >= R || c2 >= Cn ? ' · часть диапазона за пределами видимой таблицы' : '');
+      mark();
+    } catch (e) { sel = null; $('rgA').textContent = 'Ошибка'; $('rgM').textContent = String(e); root.querySelectorAll('#rgS td').forEach(t => t.classList.remove('on')); }
+  };
+  const each = f => { if (!sel) return; for (let r = sel[0]; r <= Math.min(sel[2], R - 1); r++) for (let c = sel[1]; c <= Math.min(sel[3], Cn - 1); c++) f(r, c); draw(); };
+  $('rgGo').onclick = go; $('rgI').onkeydown = e => { if (e.key === 'Enter') go(); };
+  root.querySelectorAll('.rgP').forEach(b => b.onclick = () => { $('rgI').value = b.textContent; go(); });
+  $('rgF').onclick = () => each((r, c) => fill.add(r + ',' + c));
+  $('rgB').onclick = () => each((r, c) => bold.add(r + ',' + c));
+  $('rgX').onclick = () => each((r, c) => G[r][c] = '');
+  $('rgR').onclick = () => { reset(); fill.clear(); bold.clear(); draw(); };
+  reset(); draw(); go();
+};
+}
+
+</script>
+<script>
+{
+const { esc, hl, codeBox, sleep, confetti, sheet } = U;
+const T = TOPICS, view = document.getElementById('view'), tabsEl = document.getElementById('tabs');
+const KEY = 'srs-vba-done';
+let done = new Set();
+try { done = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...done])); } catch (e) {} };
+const numLbl = t => t.nums.join(' · ');
+const STAGES = [
+  ['Слайд', ['t1', 't2', 't3', 't4', 't5']],
+  ['Работа в программе VBA', ['t6', 't7', 't8', 't9', 't10']],
+  ['Работа в программе VBA', ['t1', 't2', 't3', 't4', 't15']],
+  ['СРС', ['t19']], ['Эссе', ['t20']],
+  ['Работа на ПК', ['t17']], ['Работа на ПК', ['t16']], ['Работа на ПК', ['t8']], ['Работа на ПК', ['t15']], ['Работа на ПК', ['t4']]];
+const byId = id => T.find(t => t.id === id);
+
+function meter() {
+  const n = T.filter(t => done.has(t.id)).length;
+  document.getElementById('mN').textContent = n;
+  document.getElementById('mB').style.width = n / T.length * 100 + '%';
+}
+function sidebar(cur) {
+  const q = (document.getElementById('find').value || '').toLowerCase();
+  tabsEl.innerHTML = '<li><button class="tab" role="tab" type="button" data-h="home" aria-selected="' + (cur === 'home') + '"><span class="n">⌂</span><span class="t">Главная: о курсе</span><span></span></button></li>' +
+    T.filter(t => !q || t.title.toLowerCase().includes(q) || t.nums.join(' ').includes(q)).map(t => '<li><button class="tab' + (done.has(t.id) ? ' done' : '') + '" role="tab" type="button" data-h="' + t.id + '" aria-selected="' + (cur === t.id) + '"><span class="n">' + numLbl(t) + '</span><span class="t">' + esc(t.title) + '</span><span class="dot" aria-label="' + (done.has(t.id) ? 'изучено' : '') + '"></span></button></li>').join('');
+  const a = tabsEl.querySelector('[aria-selected=true]');
+  if (a && matchMedia('(max-width:900px)').matches) a.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+
+function home() {
+  const n = T.filter(t => done.has(t.id)).length;
+  view.innerHTML = '<div class="page">' +
+    '<div class="grid2" style="align-items:stretch;gap:24px"><div><div class="chips"><span class="chip g">ПМ 01</span><span class="chip">РО 1.4</span><span class="chip">2026–2027 учебный год</span></div>' +
+    '<h2 style="font-size:clamp(30px,3.8vw,48px)">Проектирование программного обеспечения</h2>' +
+    '<p class="lead" style="margin-top:12px">Осуществлять постановку цели и задачи и вырабатывать требования к программному обеспечению. Все темы СРС по VBA в Excel — с теорией, примерами кода, живыми демонстрациями и самопроверкой.</p>' +
+    '<div class="grid2" style="margin-top:16px;gap:10px">' + [['Специальность', '06130100 «Программное обеспечение»'], ['Квалификация', '4S06130103 «Разработчик программного обеспечения»'], ['Курс и группа', '2 курс · 2 ПВТ 25-2'], ['Форма обучения', 'Очная, на базе основного среднего образования'], ['Объём', '48 часов · 2 кредита'], ['Изучено тем', '<b id="hN">' + n + '</b> из ' + T.length]].map(r => '<div style="border-top:1px solid var(--line);padding-top:6px"><small style="color:var(--mut)">' + r[0] + '</small><div style="font-weight:600;font-size:15px">' + r[1] + '</div></div>').join('') + '</div></div>' +
+    '<div id="hero" style="display:grid;gap:10px;align-content:start"></div></div>' +
+    '<div class="sec"><h3>Все темы</h3><div class="grid3" id="hT">' + T.map(t => '<button type="button" class="card hT" data-h="' + t.id + '" style="text-align:left;cursor:pointer;display:grid;gap:6px;align-content:start;transition:transform .2s,border-color .2s"><div class="row" style="justify-content:space-between"><span class="chip ' + (done.has(t.id) ? 'g' : '') + '">' + (t.nums.length > 1 ? 'Темы ' : 'Тема ') + numLbl(t) + '</span><small style="color:var(--mut)">' + (done.has(t.id) ? '✓ изучено' : '2 ч') + '</small></div><b style="font-size:16px;line-height:1.3">' + esc(t.title) + '</b><small style="color:var(--mut)">' + (t.forms.length ? t.forms.join(' · ') : 'Форма контроля не указана в графике') + '</small></button>').join('') + '</div><p class="note">Темы 11–14 в плане повторяют темы 1–4, поэтому они объединены в одну вкладку.</p></div>' +
+    '<div class="sec grid2" style="gap:24px"><div><h3 style="font-size:22px;margin-bottom:12px">График приёма СРС</h3><div style="display:grid;gap:6px">' + STAGES.map((s, i) => '<div style="display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:10px;align-items:baseline;border-top:1px solid var(--line);padding:8px 0"><b style="color:var(--g);white-space:nowrap">Этап ' + (i + 1) + '</b><div><div style="font-weight:600">' + s[0] + '</div><div class="row" style="gap:4px;margin-top:4px">' + s[1].map(id => '<button type="button" class="chip hT" data-h="' + id + '" style="border:0;cursor:pointer;min-height:30px">' + esc(byId(id).title) + '</button>').join('') + '</div></div></div>').join('') + '</div><p class="note">Даты защиты в документе не заполнены.</p></div>' +
+    '<div><h3 style="font-size:22px;margin-bottom:12px">Чек-лист оценивания</h3><p>Максимум — 100 баллов: 50 за саму работу СРС и по 10 за каждый из пяти дескрипторов.</p><div style="display:flex;height:56px;border-radius:10px;overflow:hidden;margin:14px 0 8px" id="hGr">' +
+    '<div style="flex:50;background:var(--g);color:#fff;display:grid;place-items:center;font-weight:700">СРС 50</div>' + [1, 2, 3, 4, 5].map(i => '<div style="flex:10;background:color-mix(in srgb,var(--g) ' + (60 - i * 8) + '%,var(--bg));display:grid;place-items:center;font-weight:600;border-left:2px solid var(--bg)" title="Дескриптор ' + i + '">10</div>').join('') + '</div>' +
+    '<div class="row" style="justify-content:space-between;font-size:14px;color:var(--mut)"><span>Работа СРС</span><span>5 дескрипторов × 10</span></div>' +
+    '<div class="card" style="margin-top:16px"><h4>Как пользоваться сайтом</h4><ul><li>Выберите тему во вкладках слева (на телефоне — сверху).</li><li>Прочитайте теорию, скопируйте пример кода в редактор VBA (Alt+F11).</li><li>Поиграйте с демонстрацией и пройдите тест.</li><li>Нажмите «Отметить как изученную» — прогресс сохранится в этом браузере.</li></ul></div></div></div></div>';
+  heroAnim();
+}
+
+let heroTok = 0;
+async function heroAnim() {
+  const my = ++heroTok, box = document.getElementById('hero'); if (!box) return;
+  const src = 'Sub ТемыСРС()\n    Dim i As Long\n    For i = 1 To 8\n        Cells(i, 1).Value = "Тема " & i\n        Cells(i, 2).Value = "готово"\n    Next i\nEnd Sub';
+  box.innerHTML = '<div class="code" style="box-shadow:0 10px 30px rgba(0,0,0,.08)"><div class="code-h"><span>Module1 (Код)</span><button class="btn" id="hRun" type="button">▶ F5</button></div><pre id="hC" style="min-height:190px"></pre></div>' + sheet(8, 3, null, 'hS');
+  document.getElementById('hRun').onclick = heroAnim;
+  const pre = document.getElementById('hC');
+  for (let i = 0; i <= src.length; i += 2) { if (my !== heroTok) return; pre.innerHTML = hl(src.slice(0, i)); await sleep(14); }
+  pre.innerHTML = hl(src);
+  for (let r = 0; r < 8; r++) {
+    if (my !== heroTok) return;
+    pre.querySelectorAll('.ln').forEach(l => l.classList.toggle('cur', l.dataset.i === '3'));
+    const a = document.querySelector('#hS td[data-r="' + r + '"][data-c="0"]'), b = document.querySelector('#hS td[data-r="' + r + '"][data-c="1"]');
+    if (!a) return;
+    a.textContent = 'Тема ' + (r + 1); a.style.textAlign = 'left'; a.classList.add('pop'); await sleep(140);
+    b.textContent = 'готово'; b.style.color = 'var(--g)'; b.classList.add('pop'); await sleep(140);
+  }
+  pre.querySelectorAll('.ln').forEach(l => l.classList.remove('cur'));
+}
+
+function topic(t) {
+  const i = T.indexOf(t), prev = T[i - 1], next = T[i + 1];
+  view.innerHTML = '<article class="page"><div class="head"><div><div class="chips"><span class="chip g">' + (t.nums.length > 1 ? 'Темы ' : 'Тема ') + numLbl(t) + '</span><span class="chip">2 часа</span>' + t.forms.map(f => '<span class="chip a">' + f + '</span>').join('') + '</div><h2>' + esc(t.title) + '</h2><p class="lead" style="margin-top:12px">' + esc(t.lead) + '</p></div><div class="big-n" aria-hidden="true">' + String(t.nums[0]).padStart(2, '0') + '</div></div>' +
+    '<section class="sec"><h3>Попробуйте сами</h3><div class="demo"><div class="demo-h"><b>' + esc(t.demoTitle) + '</b><small>интерактивная демонстрация</small></div><div class="demo-b" id="demo"></div></div></section>' +
+    '<section class="sec"><h3>Теория</h3><div class="grid2">' + t.cards.map((c, k) => '<div class="card reveal" style="animation-delay:' + k * 70 + 'ms"><h4>' + esc(c.h) + '</h4>' + c.b + '</div>').join('') + '</div></section>' +
+    '<section class="sec"><h3>Пример кода</h3>' + codeBox(t.code.name, t.code.src) + '<p class="note">Вставьте в стандартный модуль: Alt+F11 → Insert → Module.</p></section>' +
+    '<section class="sec"><h3>Проверьте себя</h3><div id="quiz">' + t.quiz.map((q, k) => '<div class="q card" data-k="' + k + '"><p>' + (k + 1) + '. ' + esc(q.q) + '</p><div class="opts">' + q.a.map((a, j) => '<button type="button" class="opt" data-j="' + j + '">' + esc(a) + '</button>').join('') + '</div><div class="why" hidden></div></div>').join('') + '<p id="qRes" style="font-weight:600"></p></div></section>' +
+    '<div class="pager">' + (prev ? '<button class="btn" type="button" data-h="' + prev.id + '">← ' + esc(numLbl(prev)) + '. ' + esc(prev.title.slice(0, 34)) + (prev.title.length > 34 ? '…' : '') + '</button>' : '<button class="btn" type="button" data-h="home">← Главная</button>') +
+    '<button class="btn done-btn" type="button" id="doneB" aria-pressed="' + done.has(t.id) + '">' + (done.has(t.id) ? '✓ Изучено' : 'Отметить как изученную') + '</button>' +
+    (next ? '<button class="btn p" type="button" data-h="' + next.id + '">' + esc(numLbl(next)) + '. ' + esc(next.title.slice(0, 34)) + (next.title.length > 34 ? '…' : '') + ' →</button>' : '<button class="btn p" type="button" data-h="home">На главную →</button>') + '</div></article>';
+  try { DEMOS[t.demo](document.getElementById('demo'), t); } catch (e) { document.getElementById('demo').textContent = 'Демонстрация не загрузилась: ' + e.message; }
+  let right = 0, answered = 0;
+  document.getElementById('quiz').addEventListener('click', e => {
+    const o = e.target.closest('.opt'); if (!o) return;
+    const box = o.closest('.q'); if (box.dataset.done) return;
+    const q = t.quiz[box.dataset.k], j = +o.dataset.j;
+    box.dataset.done = 1; answered++;
+    if (j === q.ok) { o.classList.add('ok'); right++; } else { o.classList.add('no'); box.querySelectorAll('.opt')[q.ok].classList.add('ok'); }
+    const w = box.querySelector('.why'); w.hidden = false; w.textContent = q.why;
+    if (answered === t.quiz.length) {
+      document.getElementById('qRes').textContent = 'Результат: ' + right + ' из ' + t.quiz.length + (right === t.quiz.length ? ' — отлично!' : '. Загляните в теорию ещё раз.');
+      if (right === t.quiz.length) { confetti(); if (!done.has(t.id)) markDone(t, true); }
+    }
+  });
+  document.getElementById('doneB').onclick = () => markDone(t, !done.has(t.id));
+}
+function markDone(t, on) {
+  on ? done.add(t.id) : done.delete(t.id); save(); meter(); sidebar(t.id);
+  const b = document.getElementById('doneB');
+  if (b) { b.setAttribute('aria-pressed', on); b.textContent = on ? '✓ Изучено' : 'Отметить как изученную'; }
+  if (on && T.every(x => done.has(x.id))) confetti(120);
+}
+
+function route() {
+  const h = location.hash.slice(1), t = byId(h);
+  heroTok++;
+  if (t) { topic(t); document.title = t.title + ' — СРС по VBA'; } else { home(); document.title = 'СРС по VBA'; }
+  sidebar(t ? t.id : 'home');
+  if (!matchMedia('(max-width:900px)').matches) window.scrollTo({ top: 0 });
+  else { const w = document.querySelector('.wrap'); if (w && window.scrollY > w.offsetTop) window.scrollTo({ top: w.offsetTop }); }
+}
+const go = h => { if (location.hash.slice(1) === h) route(); else location.hash = h; };
+
+document.addEventListener('click', e => {
+  const n = e.target.closest('[data-h]'); if (n) { go(n.dataset.h); return; }
+  const c = e.target.closest('.cp');
+  if (c) {
+    const pre = c.closest('.code').querySelector('pre'), txt = pre.textContent;
+    const ok = () => { c.textContent = 'Скопировано ✓'; setTimeout(() => c.textContent = 'Копировать', 1600); };
+    const fallback = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); c.textContent = 'Выделено — Ctrl+C'; };
+    try { navigator.clipboard.writeText(txt).then(ok, fallback); } catch (er) { fallback(); }
+  }
+});
+document.getElementById('find').addEventListener('input', () => sidebar(location.hash.slice(1) || 'home'));
+tabsEl.addEventListener('keydown', e => {
+  if (!['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  const b = [...tabsEl.querySelectorAll('.tab')], i = b.indexOf(document.activeElement); if (i < 0) return;
+  e.preventDefault(); const n = b[(i + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1) + b.length) % b.length]; n.focus();
+});
+window.addEventListener('hashchange', route);
+document.getElementById('mT').textContent = T.length;
+meter(); route();
+}
+
+</script>
+</body>
+</html>
